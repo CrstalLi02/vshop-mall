@@ -1,0 +1,38 @@
+# ============================================================
+# 邮件场景配置（EMAIL 商品交付，设计文档 §22；环境差异值在 application-{profile}.yml）
+# 网关选择：mock（模拟留痕兜底，常驻）/ smtp（真实发送，条件装配）
+# SMTP 凭据经 MAIL_* 占位符注入；from 必须与 SMTP 账号一致（多数服务商强制校验）
+#
+# QQ 邮箱接入示例：
+#   MAIL_HOST=smtp.qq.com（默认即是），MAIL_PORT=465（SSL）
+#   MAIL_USERNAME/MAIL_FROM=你的QQ邮箱（如 you@qq.com，两者必须相同）
+#   MAIL_PASSWORD=授权码（QQ邮箱网页版 设置-账号-开启 IMAP/SMTP 服务后生成，不是 QQ 登录密码）
+#   TRADE_MAIL_CLIENT=smtp
+# ============================================================
+
+trade:
+  mail:
+    client: ${TRADE_MAIL_CLIENT:mock}
+    # 标准邮件模板品牌项（页眉/页脚展示；各场景邮件统一布局，见 MailTemplateService）
+    brand-name: ${TRADE_MAIL_BRAND_NAME:VShop 商城}
+    service-email: ${TRADE_MAIL_SERVICE_EMAIL:}
+    smtp:
+      host: ${MAIL_HOST:smtp.qq.com}
+      port: ${MAIL_PORT:465}
+      username: ${MAIL_USERNAME:}
+      password: ${MAIL_PASSWORD:}
+      from: ${MAIL_FROM:}
+
+# JavaMailSender 自动装配读取 spring.mail.*（与 trade.mail.smtp 同源占位符）
+spring:
+  mail:
+    host: ${MAIL_HOST:smtp.qq.com}
+    port: ${MAIL_PORT:465}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.ssl.enable: true
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 20000
+      mail.smtp.writetimeout: 20000

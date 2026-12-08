@@ -1,0 +1,47 @@
+# ============================================================
+# 本地私密凭据模板 —— 使用方法
+# 1. 复制本文件为 src/main/resources/local.yml：
+#    cp src/main/resources/local.yml.example config/local.yml
+# 2. 填入真实凭据（local.yml 已被 .gitignore 忽略，不会提交）
+# 3. 随 classpath 加载，不依赖启动工作目录；注意会打进 jar 包，
+#    部署环境换凭据优先用启动目录 ./config/local.yml 或环境变量
+# 4. local.yml 中的键优先级高于 application-{profile}.yml 的占位默认值，可覆盖任意敏感键
+#    （邮件 QQ 邮箱授权码、短信、支付商户密钥等均建议放此处）
+# ============================================================
+
+# ---- 邮件网关（EMAIL 商品真实发送；QQ 邮箱示例）----
+# MAIL_PASSWORD 为授权码（QQ 邮箱网页版 设置-账号-开启 IMAP/SMTP 服务后生成，不是 QQ 登录密码）
+# MAIL_USERNAME 与 MAIL_FROM 必须相同（服务商强制校验发件人）
+TRADE_MAIL_CLIENT: smtp
+MAIL_HOST: smtp.qq.com
+MAIL_PORT: 465
+MAIL_USERNAME: your-mail@qq.com
+MAIL_PASSWORD: your-16-char-auth-code
+MAIL_FROM: your-mail@qq.com
+
+# ---- 其他敏感凭据（按需覆盖，示例）----
+# ALIYUN_SMS_ACCESS_KEY_ID:
+# ALIYUN_SMS_ACCESS_KEY_SECRET:
+# ALIYUN_SMS_SIGN_NAME:
+# ALIYUN_SMS_TEMPLATE_CODE:
+# PAY_WECHAT_MCH_ID:
+# PAY_WECHAT_PRIVATE_KEY:
+
+# ---- GitHub OAuth 登录（social_github 真实渠道）----
+# 申请步骤（免费）：
+#   1. 登录 GitHub → Settings → Developer settings → OAuth Apps → New OAuth App
+#      （入口 https://github.com/settings/developers）
+#   2. Authorization callback URL 填本服务回调地址，必须与 GITHUB_REDIRECT_URI 完全一致，
+#      如 http://localhost:8091/api/v1/auth/callback/social_github（生产换外网域名）
+#   3. 注册后取 Client ID，并 Generate a new client secret（只显示一次）
+#   4. 下方填入真实值并取消 auth.github.provider 注释以激活
+GITHUB_CLIENT_ID: your-github-client-id
+GITHUB_CLIENT_SECRET: your-github-client-secret
+GITHUB_REDIRECT_URI: http://your-domain/api/v1/auth/callback/social_github   # 须与 GitHub 应用回调 URL 完全一致；本地联调可用内网穿透域名（如 http://your-domain.natapp1.cc/...，域名变化需同步更新 GitHub 应用回调）
+# auth:
+#   github:
+#     provider: github
+
+# ---- 登录方式开关（可选覆盖，配置开了哪些前端就展示哪些）----
+# 可选值：password,sms,qrcode,social_github,social_wechat_mp,social_wechat_open
+# AUTH_LOGIN_METHODS: password,sms,qrcode,social_github

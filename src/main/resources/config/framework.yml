@@ -1,0 +1,52 @@
+# ============================================================
+# 框架场景配置：服务端口 / 线程池 / MyBatis
+# 环境差异（连接池参数、日志）在 application-{profile}.yml 覆盖
+# ============================================================
+
+# 服务端口（可通过环境变量 SERVER_PORT 覆盖）
+server:
+  port: ${SERVER_PORT:8091}
+
+# 线程池配置
+thread:
+  pool:
+    executor:
+      config:
+        core-pool-size: 20
+        max-pool-size: 50
+        keep-alive-time: 5000
+        block-queue-size: 5000
+        policy: CallerRunsPolicy
+
+# MyBatis 配置
+mybatis:
+  mapper-locations: classpath:/mybatis/mapper/*.xml
+  config-location: classpath:/mybatis/config/mybatis-config.xml
+
+# 物流轨迹网关选择（trade.express.client：mock 模拟轨迹 / kd_niao 快递鸟真实查询）
+# 快递鸟凭据经环境变量注入（免费额度注册即送：https://www.kdniao.com）
+# 邮件场景配置已拆分至 config/mail.yml（EMAIL 商品交付 §22；环境差异值在 application-{profile}.yml）
+trade:
+  express:
+    client: ${TRADE_EXPRESS_CLIENT:mock}
+    kd-niao:
+      e-business-id: ${TRADE_KDNIAO_EBUSINESS_ID:}
+      api-key: ${TRADE_KDNIAO_API_KEY:}
+  # 文件商品交付物存储（§23：上传本地磁盘，EMAIL 商品 SKU 经 fileNo 引用）
+  file:
+    upload-dir: ${TRADE_FILE_UPLOAD_DIR:./data/files}
+    # 下载链接基底地址（外网可达域名，邮件链接可点击；本地联调默认 8091）
+    download-base-url: ${TRADE_FILE_DOWNLOAD_BASE_URL:http://localhost:8091}
+
+# multipart 上传上限（文件商品交付物，50MB）
+spring:
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 55MB
+
+# 日志
+logging:
+  level:
+    root: info
+  config: classpath:logback-spring.xml

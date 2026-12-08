@@ -1,0 +1,10 @@
+vshop-mall
+Copyright (c) 2026 Crystal_Lee
+
+This project was restructured from a multi-module DDD scaffold into a
+single-module layered application. Parts of the infrastructure code
+(payment / SMS / mail / express gateways, Redis wrapper, MyBatis mappers)
+derive from the Apache-2.0 licensed scaffold published by bugstack.cn.
+
+Licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0

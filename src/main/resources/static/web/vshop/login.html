@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 / 注册 · VShop 商城</title>
+<link rel="stylesheet" href="assets/vshop.css">
+<style>
+/* ============ 登录页专属（京东风：左品牌氛围 + 右表单） ============ */
+body{background:var(--bg)}
+.login-page{min-height:calc(100vh - 48px);display:flex;align-items:center;justify-content:center;padding:30px 16px}
+.login-panel{width:100%;max-width:880px;min-height:520px;background:#fff;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;box-shadow:0 10px 40px rgba(228,57,60,.10)}
+/* 左侧品牌氛围区 */
+.login-brand{background:var(--grad-banner);color:#fff;padding:44px 38px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.login-brand::before{content:"";position:absolute;right:-70px;top:-80px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 62%)}
+.login-brand::after{content:"";position:absolute;left:-60px;bottom:-110px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,224,102,.22),transparent 60%)}
+.lb-logo{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+.lb-logo .logo-mark{width:42px;height:42px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:11px}
+.lb-logo .logo-name{color:#fff;font-size:1.3rem}
+.lb-title{margin-top:auto;position:relative;z-index:1}
+.lb-title h1{font-size:1.7rem;font-weight:800;letter-spacing:1px;line-height:1.4}
+.lb-title h1 .hl{color:#ffe066}
+.lb-title p{color:rgba(255,255,255,.88);font-size:.86rem;line-height:1.9;margin-top:10px}
+.lb-points{margin-top:24px;display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+.lb-point{display:flex;align-items:center;gap:9px;font-size:.82rem;color:rgba(255,255,255,.92)}
+.lb-point .pt-dot{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:.68rem;flex-shrink:0}
+/* 右侧表单区 */
+.login-form-area{padding:40px 42px;display:flex;flex-direction:column;justify-content:center}
+.login-tabs{display:flex;gap:6px;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:22px}
+.login-tab{flex:1;padding:10px;border-radius:8px;font-size:.9rem;color:var(--ink-2);text-align:center;transition:.15s}
+.login-tab.on{background:#fff;color:var(--brand);font-weight:700;box-shadow:0 1px 4px rgba(20,22,31,.1)}
+.login-swap{display:flex;justify-content:space-between;margin-top:14px;font-size:.82rem}
+.login-swap a{color:var(--brand);font-weight:600}
+.login-divider{display:flex;align-items:center;gap:12px;margin:20px 0 14px;color:var(--ink-3);font-size:.78rem}
+.login-divider::before,.login-divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.gh-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#1f2328;color:#fff;padding:12px;border-radius:var(--radius-s);font-size:.9rem;font-weight:600;transition:background .15s}
+.gh-btn:hover{background:#32383f}
+.login-safe{margin-top:22px;display:flex;align-items:center;justify-content:center;gap:16px;color:var(--ink-3);font-size:.72rem}
+.login-safe span{display:flex;align-items:center;gap:5px}
+.login-err{background:var(--brand-weak);border:1px solid #f0b6b8;color:var(--brand);border-radius:8px;padding:9px 13px;font-size:.82rem;margin-bottom:14px;display:none}
+@media (max-width:760px){
+  .login-panel{grid-template-columns:1fr;min-height:auto}
+  .login-brand{display:none}
+  .login-form-area{padding:30px 24px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 迷你顶栏 ============ -->
+<header class="topbar">
+  <div class="topbar-in" style="height:56px">
+    <div class="logo" onclick="location.href='index.html'">
+      <div class="logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg></div>
+      <div><div class="logo-name">VShop 商城</div><div class="logo-sub">虚拟商品 · 自动交付</div></div>
+    </div>
+    <div class="user-area">
+      <a class="catnav-link" href="index.html" style="font-size:.86rem">返回首页</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ 登录主体 ============ -->
+<div class="login-page">
+  <div class="login-panel">
+    <div class="login-brand">
+      <div class="lb-logo">
+        <div class="logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg></div>
+        <div class="logo-name">VShop 商城</div>
+      </div>
+      <div class="lb-title">
+        <h1>数字好物<br><span class="hl">即买即得</span></h1>
+        <p>电子书秒发邮箱 · 兑换码自动出码 · API 商品自动开通<br>全流程自动化交付，无需等待人工处理</p>
+      </div>
+      <div class="lb-points">
+        <div class="lb-point"><span class="pt-dot">✓</span>支付成功即刻发货，7×24 自动交付</div>
+        <div class="lb-point"><span class="pt-dot">✓</span>官方渠道收款，交易安全有保障</div>
+        <div class="lb-point"><span class="pt-dot">✓</span>符合条件的订单支持退款</div>
+      </div>
+    </div>
+
+    <div class="login-form-area">
+      <div class="login-tabs">
+        <button class="login-tab on" id="tabLogin" onclick="switchMode('login')">账号登录</button>
+        <button class="login-tab" id="tabReg" onclick="switchMode('register')">新用户注册</button>
+      </div>
+      <div class="login-err" id="loginErr"></div>
+      <div id="loginBody"></div>
+      <div class="login-swap" id="loginSwap"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer" style="margin-top:0">
+  <div class="footer-in">
+    <div class="f-brand">VShop 商城</div>
+    <div class="f-copy">© 2026 vshop-mall · 虚拟商品自动交付由交易服务驱动</div>
+  </div>
+</footer>
+
+<script src="assets/vshop-common.js"></script>
+<script>
+'use strict';
+/* 独立登录页：支持 ?redirect=xxx 登录后回跳；GitHub 回调经首页转发时由 sessionStorage 续接 */
+
+function showErr(msg) {
+  const el = $('loginErr');
+  if (!msg) { el.style.display = 'none'; return; }
+  el.textContent = msg; el.style.display = 'block';
+}
+function switchMode(mode) {
+  state.loginMode = mode;
+  $('tabLogin').classList.toggle('on', mode === 'login');
+  $('tabReg').classList.toggle('on', mode === 'register');
+  renderLoginBody();
+}
+const GH_LOGIN_BLOCK = `<div class="login-divider">或</div>
+  <button class="gh-btn" onclick="githubLogin()">${GH_OCTOCAT}使用 GitHub 登录</button>
+  <div class="form-tip" style="text-align:center;margin-top:10px">跳转 GitHub 授权页，首次登录自动创建账号</div>`;
+function renderLoginBody() {
+  const body = $('loginBody'), swap = $('loginSwap');
+  showErr('');
+  if (state.loginMode === 'register') {
+    body.innerHTML = `<div class="form-item"><label>用户名<span class="req">*</span></label><input type="text" id="regUsername" placeholder="用于登录的账号"></div>
+       <div class="form-item"><label>密码<span class="req">*</span></label><input type="password" id="regPassword" placeholder="至少 6 位"></div>
+       <div class="form-item"><label>昵称</label><input type="text" id="regNickname" placeholder="展示昵称，选填"></div>
+       <div class="form-item"><label>手机号</label><input type="tel" id="regPhone" placeholder="选填，用于短信登录"><div class="form-tip">填写后可同时使用「短信验证码」登录</div></div>
+       <button class="btn btn-pri btn-block" onclick="doRegister()">注 册</button>` + GH_LOGIN_BLOCK;
+    swap.innerHTML = `<span></span><a href="javascript:void(0)" onclick="switchMode('login')">已有账号？去登录</a>`;
+  } else {
+    body.innerHTML = `<div class="form-item"><label>用户名</label><input type="text" id="lgUsername" placeholder="用户名"></div>
+       <div class="form-item"><label>密码</label><input type="password" id="lgPassword" placeholder="密码" onkeydown="if(event.key==='Enter')doPasswordLogin()"></div>
+       <button class="btn btn-pri btn-block" onclick="doPasswordLogin()">登 录</button>` + GH_LOGIN_BLOCK;
+    swap.innerHTML = `<span></span><a href="javascript:void(0)" onclick="switchMode('register')">没有账号？免费注册</a>`;
+  }
+}
+let state = { loginMode: 'login' };
+
+async function doRegister() {
+  try {
+    const username = $('regUsername').value.trim(), password = $('regPassword').value;
+    if (!username || !password) return showErr('请填写用户名和密码');
+    const userId = await api('/api/v1/auth/register', { method: 'POST', body: {
+      username, password, nickname: $('regNickname').value.trim() || null, phone: $('regPhone').value.trim() || null } });
+    toast('注册成功，自动登录中…', 'ok');
+    const d = await api('/api/v1/auth/login', { method: 'POST', body: { loginType: 'password', username, password } });
+    saveLogin(d);
+  } catch (e) { showErr(e.message); }
+}
+async function doPasswordLogin() {
+  try {
+    const d = await api('/api/v1/auth/login', { method: 'POST', body: {
+      loginType: 'password', username: $('lgUsername').value.trim(), password: $('lgPassword').value } });
+    saveLogin(d);
+  } catch (e) { showErr(e.message); }
+}
+
+/* 登录成功且无需回跳时：默认进首页 */
+window.onVshopLogin = function () {
+  if (!afterLoginRedirect()) location.href = 'index.html';
+};
+
+/* ---------- 启动 ---------- */
+injectVshopCommonDom();
+renderLoginBody();
+/* 已登录直接回跳，不再停留登录页 */
+if (authed() && afterLoginRedirect()) { /* redirecting */ }
+handleSocialCallbackParams();
+</script>
+</body>
+</html>

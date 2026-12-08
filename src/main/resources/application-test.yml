@@ -1,0 +1,113 @@
+# ============================================================
+# test 环境值：测试环境数据库 / Redis / 认证渠道凭据
+# 场景通用配置见 config/datasource.yml、config/redis.yml、config/auth.yml
+# 此处键即为 config 场景文件中 ${...} 占位符的取值来源
+# ============================================================
+
+# 本地私密凭据（git 忽略，不提交）：随 classpath 加载 src/main/resources/local.yml（不依赖启动目录）
+# 参考 config/local.yml.example 复制一份；文件不存在时忽略，不影响启动
+# 部署打包后如需免重打包换凭据，仍可在启动目录放 ./config/local.yml（后声明优先，覆盖 classpath 版本）
+spring:
+  config:
+    import:
+      - optional:classpath:local.yml
+      - optional:file:./config/local.yml
+
+DB_USERNAME: root
+DB_PASSWORD: 12345678
+DB_URL: jdbc:mysql://127.0.0.1:3306/vshop_mall?useUnicode=true&characterEncoding=utf8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&serverTimezone=UTC&useSSL=true
+
+REDIS_HOST: 127.0.0.1
+REDIS_PORT: 6379
+REDIS_PASSWORD:
+
+# RabbitMQ（测试环境启用 MQ 异步发货编排）开启 true、关闭 false
+RABBITMQ_ENABLED: false
+RABBITMQ_HOST: 127.0.0.1
+RABBITMQ_PORT: 5672
+RABBITMQ_USERNAME: guest
+RABBITMQ_PASSWORD: guest
+
+# JWT 密钥（测试环境；CI 可用环境变量覆盖）
+AUTH_JWT_SECRET: dev-only-secret-change-me
+
+# 阿里云短信凭据（test 渠道为 Mock 不需要真实值；联调真实渠道时填入或环境变量覆盖）
+ALIYUN_SMS_ACCESS_KEY_ID: 
+ALIYUN_SMS_SIGN_NAME:
+ALIYUN_SMS_TEMPLATE_CODE:
+
+# 微信渠道凭据（test 渠道为 Mock 不需要真实值；联调真实渠道时填入或环境变量覆盖）
+WECHAT_MINI_APP_ID: 
+WECHAT_OPEN_APP_ID: 
+# 微信公众号测试号凭据（公众号测试平台获取；扫码登录联调用）
+WECHAT_MP_APP_ID: 
+WECHAT_MP_APP_SECRET: 
+# 测试号「接口配置信息」Token；URL 填内网穿透地址 http://{natapp域名}/api/v1/weixin/portal/receive
+WECHAT_MP_TOKEN: 
+
+# GitHub OAuth 登录（Client Secret 在本地 local.yml；natapp 内网穿透回调域名须加入 GitHub OAuth App 的
+# Authorization callback URL 白名单；natapp 重启域名变化时需同步更新 GitHub 应用回调地址与本项）
+GITHUB_CLIENT_ID: 
+GITHUB_REDIRECT_URI: http://localhost:8091/api/v1/auth/callback/social_github
+
+# 收银渠道（test 对接外部真实渠道：默认激活蓝兔支付；环境变量 PAY_CHANNEL 可覆盖回 alipay/wechat/mock）
+# 切换方式：--spring.profiles.active=test（对接外部渠道） / dev（本地 mock 联调）
+# 注意：部署渠道决定哪些渠道策略装配；用户下单可选 payChannel，所选渠道未装配时安全回落 mock
+PAY_CHANNEL: ltzf
+
+# 支付宝沙箱环境凭据（公开测试材料，来源 group-buy-market s-pay-mall；获取地址 https://open.alipay.com/develop/sandbox/app）
+# 沙箱钱包支付后回调不可达（内网），用主动查询接口驱动闭环：POST /api/v1/payment/active-notify/alipay?orderNo=Txxx
+# 生产环境覆盖为正式 APP_ID/密钥与 https://openapi.alipay.com/gateway.do（环境变量注入，勿提交真实密钥）
+PAY_ALIPAY_APP_ID: 
+PAY_ALIPAY_PRIVATE_KEY: 
+PAY_ALIPAY_PUBLIC_KEY: 
+PAY_ALIPAY_GATEWAY_URL: https://openapi-sandbox.dl.alipaydev.com/gateway.do
+PAY_ALIPAY_NOTIFY_URL:
+
+# 微信支付 V3 凭据（PAY_CHANNEL=wechat 时必填；test 默认留空，联调微信时注入或环境变量覆盖）
+PAY_WECHAT_MCH_ID:
+PAY_WECHAT_MCH_SERIAL_NO:
+PAY_WECHAT_PRIVATE_KEY:
+PAY_WECHAT_API_V3_KEY:
+PAY_WECHAT_APP_ID:
+PAY_WECHAT_NOTIFY_URL:
+
+# 蓝兔支付凭据（PAY_CHANNEL=ltzf 时必填；暂用 ltzf-sdk-java AppPayServiceTest 演示商户联调）
+# 商户号/商户密钥申请地址 https://www.ltzf.cn/?invite=sawsid（正式收款替换为自己的商户号）
+PAY_LTZF_APP_ID: 
+PAY_LTZF_MCH_ID: 
+PAY_LTZF_PARTNER_KEY: 
+# 蓝兔回调地址（域名 your-domain.natapp1.cc 已加入蓝兔商户后台回调白名单；natapp 重启域名变化时需同步更新白名单与本项）
+PAY_LTZF_NOTIFY_URL: http://your-domain.natapp1.cc/api/v1/payment/notify/ltzf
+PAY_LTZF_REFUND_NOTIFY_URL: http://your-domain.natapp1.cc/api/v1/payment/refund-notify/ltzf
+
+# 物流轨迹网关（test 默认 mock 模拟轨迹；TRADE_EXPRESS_CLIENT=kd_niao 可切快递鸟真实查询）
+# 快递鸟凭据：注册 https://www.kdniao.com 免费获取，环境变量注入
+TRADE_EXPRESS_CLIENT: mock
+TRADE_KDNIAO_EBUSINESS_ID:
+TRADE_KDNIAO_API_KEY:
+
+# 邮件网关（test 默认 mock 模拟留痕；联调真实发送：TRADE_MAIL_CLIENT=smtp 并填入下方凭据）
+# QQ 邮箱：MAIL_PASSWORD 填授权码（网页版 设置-账号-开启 IMAP/SMTP 服务后生成，不是 QQ 密码）；
+# MAIL_USERNAME 与 MAIL_FROM 必须相同（服务商强制校验发件人）
+TRADE_MAIL_CLIENT: mock
+MAIL_HOST: smtp.qq.com
+MAIL_PORT: 465
+MAIL_USERNAME:
+MAIL_PASSWORD:
+MAIL_FROM:
+
+# test 渠道策略：默认保持 Mock（验证码落日志、mock:{openId} 约定），
+# 需要真实渠道联调时在此覆盖 provider（如 auth.sms.provider: aliyun）
+# 公众号渠道例外：扫码登录联调需要真实公众号能力（带参二维码 + 扫码事件推送）
+auth:
+  wechat:
+    mp:
+      provider: wx
+
+# 销售范围覆盖（config/sale.yml 默认值）：本平台 vshop 只售卖电子书（EMAIL 交付）
+trade:
+  sale:
+    channel: vshop
+    scene: mall
+    allowed-delivery-types: email

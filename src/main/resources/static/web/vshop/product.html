@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商品详情 · VShop 商城</title>
+<link rel="stylesheet" href="assets/vshop.css">
+</head>
+<body>
+
+<!-- ============ 促销公告条 ============ -->
+<div class="announce">全站虚拟商品 <b>自动秒交付</b> · 支付成功即刻发货 · 支持支付宝 / 微信安全收款</div>
+
+<!-- ============ 顶栏 ============ -->
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="logo" onclick="location.href='index.html'">
+      <div class="logo-mark"><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg></div>
+      <div><div class="logo-name">VShop 商城</div><div class="logo-sub">虚拟商品 · 自动交付</div></div>
+    </div>
+    <div class="user-area" id="userArea"></div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- ============ 商品详情 ============ -->
+  <div class="crumb"><a href="index.html">首页</a> ＞ <span id="crumbCat">商品</span> ＞ <span id="crumbName">加载中…</span></div>
+
+  <div class="detail-grid" id="detailGrid">
+    <div class="empty" style="grid-column:1/-1"><div class="e-icon">···</div><p>商品加载中…</p></div>
+  </div>
+
+  <!-- 服务保障 -->
+  <div class="guarantee-row" style="margin-top:20px" id="guaranteeRow">
+    <div class="g-item">
+      <div class="g-icon" style="background:var(--brand-weak)"><svg width="19" height="19" viewBox="0 0 16 16" fill="var(--brand)"><path d="M8 1l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 11.8 3.8 14l.8-4.7L1.2 6l4.7-.7L8 1z"/></svg></div>
+      <div><b>支付后自动发货</b><span>秒级交付，无需等待</span></div>
+    </div>
+    <div class="g-item">
+      <div class="g-icon" style="background:var(--brand-weak)"><svg width="18" height="18" viewBox="0 0 16 16" fill="var(--brand)"><path d="M13.5 2.5l-7 9L3 8l1-1 2.5 2.5 6-7.5 1 .5z"/></svg></div>
+      <div><b>正版内容保障</b><span>官方出品，品质可靠</span></div>
+    </div>
+    <div class="g-item">
+      <div class="g-icon" style="background:var(--brand-weak)"><svg width="18" height="18" viewBox="0 0 16 16" fill="var(--brand)"><path d="M8 1C4.1 1 1 4.1 1 8s3.1 7 7 7 7-3.1 7-7-3.1-7-7-7zm0 3c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1zm-1.2 7.5V8.7c0-.7.5-1.2 1.2-1.2s1.2.5 1.2 1.2v2.8c0 .7-.5 1.2-1.2 1.2s-1.2-.5-1.2-1.2z"/></svg></div>
+      <div><b>有问题可退款</b><span>售后无忧，原路退回</span></div>
+    </div>
+    <div class="g-item">
+      <div class="g-icon" style="background:var(--brand-weak)"><svg width="18" height="18" viewBox="0 0 16 16" fill="var(--brand)"><path d="M8 1a7 7 0 1 0 7 7A7 7 0 0 0 8 1zm.7 10.9H7.3V7.2h1.4v4.7zM8 5.9a.9.9 0 1 1 .9-.9.9.9 0 0 1-.9.9z"/></svg></div>
+      <div><b>AI 客服在线</b><span>7×24 解答售前售后</span></div>
+    </div>
+  </div>
+
+  <!-- 商品介绍 -->
+  <div style="background:#fff;border-radius:12px;border:1px solid var(--line);padding:24px 28px;margin-top:20px" id="descSection">
+    <div class="floor-head" style="margin:0 0 14px"><div class="floor-bar"></div><h2 style="font-size:1rem">商品介绍</h2></div>
+    <div class="detail-desc" id="detailDesc">加载中…</div>
+  </div>
+</main>
+
+<!-- ============ 吸底购买栏 ============ -->
+<div class="buy-dock" id="buyDock" style="display:none">
+  <div class="buy-dock-in">
+    <div>
+      <div class="bd-price" id="dockPrice">0.00</div>
+      <div class="bd-tip" id="dockTip">选择版本后购买</div>
+    </div>
+    <div class="count-ctrl" style="margin-left:auto">
+      <button onclick="changeCount(-1)">−</button><span id="buyCount">1</span><button onclick="changeCount(1)">＋</button>
+    </div>
+    <button class="btn btn-pri" style="padding:10px 38px;font-size:.95rem;border-radius:24px;letter-spacing:2px" id="buyBtn" onclick="buyNow()">立即购买</button>
+    <button class="btn btn-line" onclick="location.href='index.html'" style="border-radius:24px;padding:10px 22px">继续逛逛</button>
+  </div>
+</div>
+
+<footer class="footer" style="margin-bottom:74px">
+  <div class="footer-in">
+    <div class="f-brand">VShop 商城</div>
+    <div class="f-links">
+      <a href="index.html">首页</a>
+      <a href="index.html?v=coupon">领券中心</a>
+      <a href="index.html?v=orders">我的订单</a>
+      <a href="index.html?v=cs">AI 客服</a>
+    </div>
+    <div class="f-copy">© 2026 vshop-mall · 虚拟商品自动交付由交易服务驱动</div>
+  </div>
+</footer>
+
+<script src="../lib/qrcode.min.js"></script>
+<script src="assets/vshop-common.js"></script>
+<script>
+'use strict';
+/* ================================================================
+ * 商品详情独立页（?id=xxx）
+ * 点击「立即购买」：未登录 → 跳登录页并挂起购买意图，登录回跳后自动续接下单
+ * ================================================================ */
+
+let buyCount = 1;
+
+function renderUserArea() {
+  const u = userInfo();
+  $('userArea').innerHTML = authed() && u
+    ? `<div class="user-chip" onclick="location.href='index.html?v=orders'">
+         <div class="avatar">${esc((u.nickname || u.username || '客')[0])}</div>
+         <span>${esc(u.nickname || u.username)}</span>
+       </div>
+       <button class="logout-link" onclick="doLogout()">退出</button>`
+    : `<button class="btn-login" onclick="goLogin()">登录 / 注册</button>`;
+}
+function doLogout() {
+  api('/api/v1/auth/logout', { method: 'POST' }).catch(() => {});
+  localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); localStorage.removeItem(REFRESH_KEY);
+  renderUserArea(); toast('已退出登录', 'ok');
+}
+
+async function loadDetail() {
+  const id = Number(new URLSearchParams(location.search).get('id'));
+  if (!id) {
+    $('detailGrid').innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="e-icon">···</div><p>缺少商品参数，<a href="index.html">回首页逛逛</a></p></div>`;
+    return;
+  }
+  try {
+    const p = await api(`/api/v1/product/detail?id=${id}`);
+    VS.curProduct = p;
+    VS.curSku = (p.skus || []).find(s => s.stock > 0) || (p.skus || [])[0] || null;
+    renderDetail(p);
+  } catch (e) {
+    $('detailGrid').innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="e-icon">···</div><p>${esc(e.message)}</p></div>`;
+  }
+}
+
+function renderDetail(p) {
+  const m = DELIVERY_META[p.deliveryType] || {};
+  const skus = p.skus || [];
+  const minPrice = skus.length ? Math.min(...skus.map(s => s.price || 0)) : 0;
+  const maxMarket = Math.max(...skus.map(s => s.marketPrice || 0), 0);
+  const sales = skus.reduce((a, s) => a + (s.sales || 0), 0);
+  const stock = skus.reduce((a, s) => a + (s.stock || 0), 0);
+  $('crumbCat').textContent = m.label || '商品';
+  $('crumbName').textContent = p.productName;
+  document.title = p.productName + ' · VShop 商城';
+
+  $('detailGrid').innerHTML = `
+    <div class="detail-media">
+      <div class="detail-hero" style="background:${gradOf(p.productId, p.deliveryType)}">
+        <span class="d-badge">${esc(m.label || '')} · ${esc(m.tag || '')}</span>
+        <span class="cover-mark">${m.mark || 'STORE'}</span>
+      </div>
+      <div class="media-thumbs">
+        ${skus.slice(0, 4).map(s => `<div class="media-thumb${s.skuId === (VS.curSku || {}).skuId ? ' on' : ''}" style="background:${gradOf(p.productId, p.deliveryType)}"><span class="cover-mark">${m.mark || 'STORE'}</span></div>`).join('')}
+      </div>
+    </div>
+    <div>
+      <div class="detail-name">${esc(p.productName)}</div>
+      <div class="detail-subtitle">
+        <span class="ds-tag">${esc(m.label || '')}</span><span class="ds-tag">${esc(m.tag || '')}</span>
+        ${stock > 0 && stock <= 5 ? '<span class="ds-tag" style="background:var(--warn-weak);color:var(--warn)">库存紧张</span>' : ''}
+      </div>
+      <div class="price-block">
+        <div>
+          <div class="pb-label">${skus.length > 1 ? '价格' : '售价'}</div>
+          <div class="pb-price"><span class="pb-int">${fen2yuan(VS.curSku ? VS.curSku.price : minPrice)}</span></div>
+        </div>
+        ${maxMarket > minPrice ? `<div class="pb-market" style="margin-bottom:2px">¥${fen2yuan(maxMarket)}</div>` : ''}
+        <div class="pb-sales" style="margin-bottom:2px">已售 ${sales} 件</div>
+      </div>
+      <div class="detail-sec" style="border-top:none;padding-top:0">
+        <h4>选择版本</h4>
+        <div class="sku-row">${skus.map((s, i) => `
+          <div class="sku-chip${VS.curSku && s.skuId === VS.curSku.skuId ? ' on' : ''}${s.stock <= 0 ? ' disabled' : ''}"
+               onclick="pickSku(${i})">${esc(s.skuName)} · ¥${fen2yuan(s.price)}<small>${s.stock > 0 ? '库存 ' + s.stock : '售罄'}</small></div>`).join('')}
+        </div>
+      </div>
+      <div class="detail-sec"><h4>交付方式</h4>
+        <div class="deliver-note"><b>${esc(m.label || '')}</b> — ${esc(m.note || '')}</div>
+      </div>
+      <div class="service-row">
+        <div class="service-item"><svg width="15" height="15" viewBox="0 0 16 16" fill="var(--brand)"><path d="M8 1l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 11.8 3.8 14l.8-4.7L1.2 6l4.7-.7L8 1z"/></svg>支付后自动发货</div>
+        <div class="service-item"><svg width="15" height="15" viewBox="0 0 16 16" fill="var(--brand)"><path d="M13.5 2.5l-7 9L3 8l1-1 2.5 2.5 6-7.5 1 .5z"/></svg>正版内容保障</div>
+        <div class="service-item"><svg width="15" height="15" viewBox="0 0 16 16" fill="var(--brand)"><path d="M8 1C4.1 1 1 4.1 1 8s3.1 7 7 7 7-3.1 7-7-3.1-7-7-7zm0 3c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1zm-1.2 7.5V8.7c0-.7.5-1.2 1.2-1.2s1.2.5 1.2 1.2v2.8c0 .7-.5 1.2-1.2 1.2s-1.2-.5-1.2-1.2z"/></svg>有问题可退款</div>
+      </div>
+    </div>`;
+
+  $('detailDesc').textContent = p.description || '暂无介绍';
+  updateDock();
+  $('buyDock').style.display = 'block';
+}
+
+function pickSku(i) {
+  const p = VS.curProduct, s = (p.skus || [])[i];
+  if (!s || s.stock <= 0) return toast('该版本已售罄', 'err');
+  VS.curSku = s;
+  document.querySelectorAll('.sku-chip').forEach((el, j) => el.classList.toggle('on', j === i));
+  document.querySelectorAll('.media-thumb').forEach((el, j) => el.classList.toggle('on', j === i));
+  if (buyCount > s.stock) { buyCount = s.stock; $('buyCount').textContent = buyCount; }
+  updateDock();
+}
+function changeCount(d) {
+  const sku = VS.curSku;
+  buyCount = Math.max(1, Math.min(buyCount + d, (sku || {}).stock || 1, 10));
+  $('buyCount').textContent = buyCount;
+  updateDock();
+}
+function updateDock() {
+  const sku = VS.curSku;
+  if (!sku) return;
+  $('dockPrice').textContent = fen2yuan(sku.price * buyCount);
+  $('dockTip').textContent = sku.skuName + (buyCount > 1 ? ` × ${buyCount}` : '');
+}
+function buyNow() {
+  if (!VS.curSku) return toast('请选择商品版本', 'err');
+  /* 未登录：挂起购买意图 → 独立登录页（登录后回跳自动续接下单） */
+  if (!authed()) {
+    sessionStorage.setItem('vshop_pending_sku', String(VS.curSku.skuId));
+    sessionStorage.setItem('vshop_pending_pid', String(VS.curProduct.productId));
+    goLogin();
+    return;
+  }
+  startCheckout(VS.curSku, VS.curProduct);
+}
+
+/* 登录回跳后自动续接：之前挂起的购买意图（skuId+productId） */
+async function resumePendingBuy() {
+  const pid = Number(sessionStorage.getItem('vshop_pending_pid'));
+  const skuId = Number(sessionStorage.getItem('vshop_pending_sku'));
+  if (!authed() || !pid || !skuId) return;
+  sessionStorage.removeItem('vshop_pending_sku');
+  sessionStorage.removeItem('vshop_pending_pid');
+  try {
+    const p = await api(`/api/v1/product/detail?id=${pid}`);
+    VS.curProduct = p;
+    const sku = (p.skus || []).find(s => s.skuId === skuId) || (p.skus || []).find(s => s.stock > 0) || (p.skus || [])[0];
+    if (sku) startCheckout(sku, p);
+  } catch (_) { /* 详情失效则忽略挂起意图 */ }
+}
+
+/* ---------- 启动 ---------- */
+injectVshopCommonDom();
+renderUserArea();
+loadPayChannels();
+loadDetail();
+resumePendingBuy();
+</script>
+</body>
+</html>

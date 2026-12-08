@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.crystal.vshop.mapper.ProductMapper">
+
+    <resultMap id="dataMap" type="com.crystal.vshop.entity.ProductPO">
+        <id column="id" property="id"/>
+        <result column="product_name" property="productName"/>
+        <result column="description" property="description"/>
+        <result column="delivery_type" property="deliveryType"/>
+        <result column="status" property="status"/>
+        <result column="source_type" property="sourceType"/>
+        <result column="sale_channel" property="saleChannel"/>
+        <result column="out_no" property="outNo"/>
+        <result column="ext_json" property="extJson"/>
+        <result column="refundable" property="refundable"/>
+        <result column="refund_days" property="refundDays"/>
+        <result column="refund_mode" property="refundMode"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <resultMap id="skuMap" type="com.crystal.vshop.entity.ProductSkuPO">
+        <id column="id" property="id"/>
+        <result column="product_id" property="productId"/>
+        <result column="sku_name" property="skuName"/>
+        <result column="price" property="price"/>
+        <result column="market_price" property="marketPrice"/>
+        <result column="stock" property="stock"/>
+        <result column="sales" property="sales"/>
+        <result column="delivery_type" property="deliveryType"/>
+        <result column="ext_json" property="extJson"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="allColumns">
+        id, product_name, description, delivery_type, status, source_type, sale_channel, out_no, ext_json,
+        refundable, refund_days, refund_mode, create_time, update_time
+    </sql>
+
+    <!-- 售卖侧销售范围过滤（一二级渠道体系：渠道归属 + 交付类型白名单；参数可空 = 不过滤） -->
+    <sql id="saleScopeFilter">
+        <if test="saleChannel != null and saleChannel != ''">
+            AND sale_channel = #{saleChannel}
+        </if>
+        <if test="deliveryTypes != null and deliveryTypes.size() > 0">
+            AND delivery_type IN
+            <foreach collection="deliveryTypes" item="dt" open="(" separator="," close=")">#{dt}</foreach>
+        </if>
+    </sql>
+
+    <select id="queryById" parameterType="java.lang.Long" resultMap="dataMap">
+        SELECT <include refid="allColumns"/>
+        FROM product
+        WHERE id = #{productId}
+    </select>
+
+    <select id="queryBySourceAndOutNo" resultMap="dataMap">
+        SELECT <include refid="allColumns"/>
+        FROM product
+        WHERE source_type = #{sourceType} AND out_no = #{outNo}
+        LIMIT 1
+    </select>
+
+    <select id="queryOnShelfPage" resultMap="dataMap">
+        SELECT <include refid="allColumns"/>
+        FROM product
+        WHERE status = 'ON_SHELF'
+        <include refid="saleScopeFilter"/>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countOnShelf" resultType="long">
+        SELECT COUNT(*) FROM product WHERE status = 'ON_SHELF'
+        <include refid="saleScopeFilter"/>
+    </select>
+
+    <select id="queryPageAll" resultMap="dataMap">
+        SELECT <include refid="allColumns"/>
+        FROM product
+        <where>
+            <if test="keyword != null and keyword != ''">
+                product_name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="beginTime != null and beginTime != ''">
+                AND create_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND create_time &lt; DATE_ADD(#{endTime}, INTERVAL 1 DAY)
+            </if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countAllProducts" resultType="long">
+        SELECT COUNT(*) FROM product
+        <where>
+            <if test="keyword != null and keyword != ''">
+                product_name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="beginTime != null and beginTime != ''">
+                AND create_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND create_time &lt; DATE_ADD(#{endTime}, INTERVAL 1 DAY)
+            </if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.crystal.vshop.entity.ProductPO"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product (product_name, description, delivery_type, status, source_type, sale_channel, out_no, ext_json,
+                             refundable, refund_days, refund_mode)
+        VALUES (#{productName}, #{description}, #{deliveryType}, #{status}, #{sourceType}, #{saleChannel}, #{outNo}, #{extJson},
+                COALESCE(#{refundable}, 1), COALESCE(#{refundDays}, 7), COALESCE(#{refundMode}, 'auto'))
+    </insert>
+
+    <insert id="insertSku" parameterType="com.crystal.vshop.entity.ProductSkuPO"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product_sku (product_id, sku_name, price, market_price, stock, sales, delivery_type, ext_json)
+        VALUES (#{productId}, #{skuName}, #{price}, #{marketPrice}, #{stock}, #{sales}, #{deliveryType}, #{extJson})
+    </insert>
+
+    <update id="updateShelfStatus">
+        UPDATE product
+        SET status = #{status}
+        WHERE id = #{productId}
+    </update>
+
+    <update id="updateRefundConfig">
+        UPDATE product
+        SET refundable = #{refundable}, refund_days = #{refundDays}, refund_mode = #{refundMode}
+        WHERE id = #{productId}
+    </update>
+
+</mapper>

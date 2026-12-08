@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.crystal.vshop.mapper.TradeCodePoolMapper">
+
+    <!-- 原子取码：条件更新占用（竞争失败影响行数 0，视为码池耗尽） -->
+    <update id="takeCode">
+        UPDATE trade_code_pool
+        SET status = 'USED', order_id = #{orderId}, take_time = NOW()
+        WHERE id = (
+            SELECT id FROM (
+                SELECT id FROM trade_code_pool
+                WHERE status = 'UNUSED'
+                ORDER BY id ASC
+                LIMIT 1
+            ) t
+        ) AND status = 'UNUSED'
+    </update>
+
+    <select id="queryCodeByOrderId" parameterType="java.lang.Long" resultType="java.lang.String">
+        SELECT code
+        FROM trade_code_pool
+        WHERE order_id = #{orderId} AND status = 'USED'
+        ORDER BY take_time DESC
+        LIMIT 1
+    </select>
+
+    <update id="giveBack" parameterType="java.lang.String">
+        UPDATE trade_code_pool
+        SET status = 'UNUSED', order_id = NULL, take_time = NULL
+        WHERE code = #{code} AND status = 'USED'
+    </update>
+
+    <select id="countUnused" resultType="int">
+        SELECT COUNT(*) FROM trade_code_pool WHERE status = 'UNUSED'
+    </select>
+
+    <insert id="insertBatch">
+        INSERT INTO trade_code_pool (code, status)
+        VALUES
+        <foreach collection="codes" item="code" separator=",">
+            (#{code}, 'UNUSED')
+        </foreach>
+    </insert>
+
+</mapper>

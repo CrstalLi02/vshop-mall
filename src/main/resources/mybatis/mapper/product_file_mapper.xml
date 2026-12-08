@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.crystal.vshop.mapper.ProductFileMapper">
+
+    <resultMap id="dataMap" type="com.crystal.vshop.entity.ProductFilePO">
+        <id column="id" property="id"/>
+        <result column="file_no" property="fileNo"/>
+        <result column="original_name" property="originalName"/>
+        <result column="storage_name" property="storageName"/>
+        <result column="content_type" property="contentType"/>
+        <result column="file_size" property="fileSize"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="queryByFileNo" parameterType="java.lang.String" resultMap="dataMap">
+        SELECT id, file_no, original_name, storage_name, content_type, file_size, status, create_time, update_time
+        FROM product_file
+        WHERE file_no = #{fileNo}
+    </select>
+
+    <select id="queryPage" resultMap="dataMap">
+        SELECT id, file_no, original_name, storage_name, content_type, file_size, status, create_time, update_time
+        FROM product_file
+        <where>
+            <if test="keyword != null and keyword != ''">
+                (original_name LIKE CONCAT('%', #{keyword}, '%') OR file_no LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY create_time DESC, id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM product_file
+        <where>
+            <if test="keyword != null and keyword != ''">
+                (original_name LIKE CONCAT('%', #{keyword}, '%') OR file_no LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.crystal.vshop.entity.ProductFilePO"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product_file (file_no, original_name, storage_name, content_type, file_size, status)
+        VALUES (#{fileNo}, #{originalName}, #{storageName}, #{contentType}, #{fileSize}, #{status})
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE product_file SET status = #{status} WHERE file_no = #{fileNo}
+    </update>
+
+    <update id="updateOriginalName">
+        UPDATE product_file SET original_name = #{originalName} WHERE file_no = #{fileNo}
+    </update>
+
+    <delete id="deleteByFileNo">
+        DELETE FROM product_file WHERE file_no = #{fileNo}
+    </delete>
+
+</mapper>

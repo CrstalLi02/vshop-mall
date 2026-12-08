@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.crystal.vshop.mapper.TradeOrderMapper">
+
+    <resultMap id="dataMap" type="com.crystal.vshop.entity.TradeOrderPO">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="user_id" property="userId"/>
+        <result column="status" property="status"/>
+        <result column="product_count" property="productCount"/>
+        <result column="total_price" property="totalPrice"/>
+        <result column="discount_price" property="discountPrice"/>
+        <result column="coupon_id" property="couponId"/>
+        <result column="coupon_amount" property="couponAmount"/>
+        <result column="pay_price" property="payPrice"/>
+        <result column="pay_channel_code" property="payChannelCode"/>
+        <result column="pay_merchant_order_id" property="payMerchantOrderId"/>
+        <result column="pay_time" property="payTime"/>
+        <result column="delivery_type" property="deliveryType"/>
+        <result column="receiver_name" property="receiverName"/>
+        <result column="receiver_phone" property="receiverPhone"/>
+        <result column="receiver_address" property="receiverAddress"/>
+        <result column="receiver_email" property="receiverEmail"/>
+        <result column="delivery_time" property="deliveryTime"/>
+        <result column="close_time" property="closeTime"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="allColumns">
+        id, order_no, user_id, status, product_count, total_price, discount_price, coupon_id, coupon_amount, pay_price,
+        pay_channel_code, pay_merchant_order_id, pay_time, delivery_type, receiver_name, receiver_phone, receiver_address,
+        receiver_email, delivery_time, close_time,
+        remark, create_time, update_time
+    </sql>
+
+    <select id="queryByOrderNo" parameterType="java.lang.String" resultMap="dataMap">
+        SELECT <include refid="allColumns"/>
+        FROM trade_order
+        WHERE order_no = #{orderNo}
+    </select>
+
+    <select id="queryPageByUser" resultMap="dataMap">
+        SELECT <include refid="allColumns"/>
+        FROM trade_order
+        WHERE user_id = #{userId}
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="queryPageAll" resultMap="dataMap">
+        SELECT <include refid="allColumns"/>
+        FROM trade_order
+        <where>
+            <if test="keyword != null and keyword != ''">
+                (order_no LIKE CONCAT('%', #{keyword}, '%') OR user_id LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="beginTime != null and beginTime != ''">
+                AND create_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND create_time &lt; DATE_ADD(#{endTime}, INTERVAL 1 DAY)
+            </if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPageAll" resultType="long">
+        SELECT COUNT(*)
+        FROM trade_order
+        <where>
+            <if test="keyword != null and keyword != ''">
+                (order_no LIKE CONCAT('%', #{keyword}, '%') OR user_id LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="beginTime != null and beginTime != ''">
+                AND create_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND create_time &lt; DATE_ADD(#{endTime}, INTERVAL 1 DAY)
+            </if>
+        </where>
+    </select>
+
+    <!-- 经营统计：已支付口径 status IN (20,30,40) -->
+    <select id="statsTotal" resultType="map">
+        SELECT COUNT(*) AS totalOrders,
+               COALESCE(SUM(CASE WHEN status IN (20, 30, 40) THEN 1 ELSE 0 END), 0) AS payOrders,
+               COALESCE(SUM(CASE WHEN status IN (20, 30, 40) THEN pay_price ELSE 0 END), 0) AS totalGmv
+        FROM trade_order
+    </select>
+
+    <select id="statsToday" resultType="map">
+        SELECT (SELECT COUNT(*) FROM trade_order WHERE create_time &gt;= CURDATE()) AS todayOrders,
+               (SELECT COUNT(*) FROM trade_order WHERE status IN (20, 30, 40) AND pay_time &gt;= CURDATE()) AS todayPayOrders,
+               (SELECT COALESCE(SUM(pay_price), 0) FROM trade_order WHERE status IN (20, 30, 40) AND pay_time &gt;= CURDATE()) AS todayGmv
+    </select>
+
+    <select id="statsDailyPay" resultType="map">
+        SELECT DATE(pay_time) AS d, COUNT(*) AS cnt, COALESCE(SUM(pay_price), 0) AS gmv
+        FROM trade_order
+        WHERE status IN (20, 30, 40) AND pay_time &gt;= #{startDate}
+        GROUP BY DATE(pay_time)
+    </select>
+
+    <select id="statsDailyCreated" resultType="map">
+        SELECT DATE(create_time) AS d, COUNT(*) AS cnt
+        FROM trade_order
+        WHERE create_time &gt;= #{startDate}
+        GROUP BY DATE(create_time)
+    </select>
+
+    <select id="statsStatusDist" resultType="map">
+        SELECT status, COUNT(*) AS cnt
+        FROM trade_order
+        GROUP BY status
+    </select>
+
+    <!-- 管理侧订单页签徽章：按状态分组计数（时间范围可空=全量） -->
+    <select id="statusCountByRange" resultType="map">
+        SELECT status, COUNT(*) AS cnt
+        FROM trade_order
+        <where>
+            <if test="beginTime != null and beginTime != ''">
+                AND create_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND create_time &lt; DATE_ADD(#{endTime}, INTERVAL 1 DAY)
+            </if>
+        </where>
+        GROUP BY status
+    </select>
+
+    <select id="queryTimeoutUnpaidOrderList" resultMap="dataMap">
+        SELECT <include refid="allColumns"/>
+        FROM trade_order
+        WHERE status = 10 AND create_time &lt; DATE_SUB(NOW(), INTERVAL #{timeoutMinutes} MINUTE)
+        ORDER BY id ASC
+        LIMIT #{size}
+    </select>
+
+    <select id="queryPaidUnDeliveredOrderList" resultMap="dataMap">
+        SELECT <include refid="allColumns"/>
+        FROM trade_order o
+        WHERE o.status = 20
+          AND NOT EXISTS (SELECT 1 FROM trade_delivery d
+                          WHERE d.order_id = o.id AND d.status = 'SUCCESS')
+        ORDER BY o.id ASC
+        LIMIT #{size}
+    </select>
+
+    <insert id="insert" parameterType="com.crystal.vshop.entity.TradeOrderPO"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO trade_order (order_no, user_id, status, product_count, total_price, discount_price,
+                                 coupon_id, coupon_amount, pay_price, delivery_type, receiver_name, receiver_phone,
+                                 receiver_address, receiver_email, remark)
+        VALUES (#{orderNo}, #{userId}, #{status}, #{productCount}, #{totalPrice}, #{discountPrice},
+                #{couponId}, #{couponAmount}, #{payPrice}, #{deliveryType}, #{receiverName}, #{receiverPhone},
+                #{receiverAddress}, #{receiverEmail}, #{remark})
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE trade_order
+        <choose>
+            <when test="targetStatus == 20">
+                SET status = #{targetStatus}, pay_time = #{eventTime}
+            </when>
+            <when test="targetStatus == 30">
+                SET status = #{targetStatus}, delivery_time = #{eventTime}
+            </when>
+            <otherwise>
+                SET status = #{targetStatus}, close_time = #{eventTime}
+            </otherwise>
+        </choose>
+        WHERE order_no = #{orderNo} AND status = #{expectStatus}
+    </update>
+
+    <update id="updatePayInfo">
+        UPDATE trade_order
+        SET pay_channel_code = #{payChannelCode}, pay_merchant_order_id = #{payMerchantOrderId},
+            pay_time = #{payTime}
+        WHERE order_no = #{orderNo}
+    </update>
+
+</mapper>

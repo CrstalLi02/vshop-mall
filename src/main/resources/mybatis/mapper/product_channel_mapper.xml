@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.crystal.vshop.mapper.ProductChannelMapper">
+
+    <resultMap id="dataMap" type="com.crystal.vshop.entity.ProductChannelPO">
+        <id column="id" property="id"/>
+        <result column="sku_id" property="skuId"/>
+        <result column="channel_name" property="channelName"/>
+        <result column="api_url" property="apiUrl"/>
+        <result column="app_id" property="appId"/>
+        <result column="app_token" property="appToken"/>
+        <result column="ext_json" property="extJson"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="allColumns">
+        id, sku_id, channel_name, api_url, app_id, app_token, ext_json, status,
+        create_time, update_time
+    </sql>
+
+    <select id="queryBySkuId" parameterType="java.lang.Long" resultMap="dataMap">
+        SELECT <include refid="allColumns"/>
+        FROM product_channel
+        WHERE sku_id = #{skuId}
+          AND status = 'ENABLE'
+        LIMIT 1
+    </select>
+
+    <insert id="insert" parameterType="com.crystal.vshop.entity.ProductChannelPO"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product_channel (sku_id, channel_name, api_url, app_id, app_token, ext_json, status)
+        VALUES (#{skuId}, #{channelName}, #{apiUrl}, #{appId}, #{appToken}, #{extJson}, 'ENABLE')
+    </insert>
+
+</mapper>

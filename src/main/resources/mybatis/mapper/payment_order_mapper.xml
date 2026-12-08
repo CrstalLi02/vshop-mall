@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.crystal.vshop.mapper.PaymentOrderMapper">
+
+    <resultMap id="dataMap" type="com.crystal.vshop.entity.PaymentOrderPO">
+        <id column="id" property="id"/>
+        <result column="merchant_order_id" property="merchantOrderId"/>
+        <result column="user_id" property="userId"/>
+        <result column="amount" property="amount"/>
+        <result column="channel_code" property="channelCode"/>
+        <result column="status" property="status"/>
+        <result column="channel_trade_no" property="channelTradeNo"/>
+        <result column="prepay_info" property="prepayInfo"/>
+        <result column="expire_time" property="expireTime"/>
+        <result column="pay_time" property="payTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="allColumns">
+        id, merchant_order_id, user_id, amount, channel_code, status, channel_trade_no,
+        prepay_info, expire_time, pay_time, create_time, update_time
+    </sql>
+
+    <select id="queryByMerchantOrderId" parameterType="java.lang.String" resultMap="dataMap">
+        SELECT <include refid="allColumns"/>
+        FROM payment_order
+        WHERE merchant_order_id = #{merchantOrderId}
+    </select>
+
+    <insert id="insert" parameterType="com.crystal.vshop.entity.PaymentOrderPO"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO payment_order (merchant_order_id, user_id, amount, channel_code, status)
+        VALUES (#{merchantOrderId}, #{userId}, #{amount}, #{channelCode}, #{status})
+    </insert>
+
+    <update id="updatePrepayInfo">
+        UPDATE payment_order
+        SET channel_code = #{channelCode}, prepay_info = #{prepayInfo}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatusToSuccess">
+        UPDATE payment_order
+        SET status = 10, channel_trade_no = #{channelTradeNo}, pay_time = #{payTime}
+        WHERE id = #{id} AND status = 0
+    </update>
+
+</mapper>

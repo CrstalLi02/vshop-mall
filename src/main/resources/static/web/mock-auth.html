@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模拟授权 · Mock OAuth</title>
+<style>
+  :root {
+    --primary: #2b50ed;
+    --primary-dark: #1f3cc4;
+    --ink: #10182b;
+    --ink-2: #4b5675;
+    --ink-3: #8a93ab;
+    --line: #e4e8f1;
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --danger: #d5455d;
+    --ok: #0f9d6c;
+    --radius-l: 14px;
+    --radius: 10px;
+    --radius-s: 8px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .page { width: 100%; max-width: 460px; }
+
+  /* 顶部提示条：声明这是模拟页 */
+  .banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff8e6;
+    border: 1px solid #f0dfae;
+    color: #8a6d1a;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
+  .banner-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #e0a418;
+    flex: none;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    padding: 32px 32px 28px;
+    box-shadow: 0 8px 24px rgba(16, 24, 43, .06);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .brand-mark {
+    width: 44px; height: 44px;
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: #fff;
+    font-weight: 700;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 1px;
+    flex: none;
+  }
+  .brand h1 { font-size: 18px; font-weight: 600; }
+  .sub { font-size: 13px; color: var(--ink-3); margin-bottom: 24px; }
+
+  .scope-box {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    background: #fafbfd;
+  }
+  .scope-title { font-size: 12px; color: var(--ink-2); margin-bottom: 10px; }
+  .scope-item {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink);
+    padding: 4px 0;
+  }
+  .scope-item::before {
+    content: "";
+    width: 6px; height: 6px;
+    border-radius: 2px;
+    background: var(--ok);
+    flex: none;
+    transform: translateY(-2px);
+  }
+  .scope-item code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--ink-2);
+    background: #eef1f7;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .meta { font-size: 12px; color: var(--ink-3); margin-bottom: 22px; line-height: 1.8; }
+  .meta code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #eef1f7;
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--ink-2);
+    word-break: break-all;
+  }
+
+  .actions { display: flex; gap: 12px; }
+  .btn {
+    flex: 1;
+    height: 44px;
+    border-radius: var(--radius);
+    border: none;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, transform .05s;
+    font-family: inherit;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-ghost {
+    flex: none;
+    padding: 0 20px;
+    background: transparent;
+    color: var(--ink-2);
+    border: 1px solid var(--line);
+  }
+  .btn-ghost:hover { background: #f2f4f9; }
+
+  .tip {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--ink-3);
+    line-height: 1.7;
+    text-align: center;
+  }
+  .tip a { color: var(--primary); text-decoration: none; }
+
+  .err {
+    display: none;
+    background: #fdf0f2;
+    border: 1px solid #f2c6cd;
+    color: var(--danger);
+    border-radius: var(--radius-s);
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 18px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="banner">
+    <span class="banner-dot"></span>
+    <span>本页为开发联调用的<b>模拟授权页</b>（provider=mock），并非真实第三方平台。配置真实渠道凭据后，此页将被官方授权页自动替代。</span>
+  </div>
+
+  <div class="card">
+    <div class="brand">
+      <div class="brand-mark">MO</div>
+      <h1>模拟授权中心</h1>
+    </div>
+    <div class="sub">Mock Social Authorization — 模拟 OAuth 授权确认</div>
+
+    <div class="err" id="err"></div>
+
+    <div class="scope-box">
+      <div class="scope-title">该应用将获得以下权限：</div>
+      <div class="scope-item">读取你的公开身份标识 <code>openId</code></div>
+      <div class="scope-item">用于在本站创建并关联登录账号</div>
+    </div>
+
+    <div class="meta">
+      授权平台 <code id="mPlatform">-</code><br>
+      回调方式 <code id="mCallback">-</code>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="deny()">拒绝</button>
+      <button class="btn btn-primary" id="btnAgree" onclick="authorize()">同意并授权</button>
+    </div>
+
+    <div class="tip">
+      同一浏览器重复授权将复用同一模拟身份，再次登录映射到相同账号。<br>
+      接入真实 GitHub：<a href="https://github.com/settings/developers" target="_blank" rel="noopener">github.com/settings/developers</a> 注册 OAuth App，配置 GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET / GITHUB_REDIRECT_URI 并将 auth.github.provider 置为 github。
+    </div>
+  </div>
+</div>
+
+<script>
+  const PLATFORM_NAMES = {
+    social_github: 'GitHub（模拟）',
+    social_wechat_open: '微信开放平台（模拟）',
+    social_wechat_mp: '微信公众号（模拟）'
+  };
+
+  const params = new URLSearchParams(location.search);
+  const platform = params.get('platform') || '';
+  const state = params.get('state') || '';
+
+  (function init() {
+    if (!platform) {
+      showErr('缺少 platform 参数，无法进行模拟授权。请从商城登录页重新发起。');
+      document.getElementById('btnAgree').disabled = true;
+      return;
+    }
+    document.getElementById('mPlatform').textContent = PLATFORM_NAMES[platform] || platform;
+    document.getElementById('mCallback').textContent = '/api/v1/auth/callback/' + platform;
+    document.title = '模拟授权 · ' + (PLATFORM_NAMES[platform] || platform);
+  })();
+
+  function showErr(msg) {
+    const el = document.getElementById('err');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  /* 模拟身份：按平台在浏览器本地持久化，保证重复登录映射同一账号 */
+  function mockOpenId() {
+    const key = 'mock_openid_' + platform;
+    let v = localStorage.getItem(key);
+    if (!v) {
+      v = platform.replace('social_', 'mock-') + '-' + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem(key, v);
+    }
+    return v;
+  }
+
+  function authorize() {
+    const btn = document.getElementById('btnAgree');
+    btn.disabled = true;
+    btn.textContent = '授权中…';
+    const code = 'mock:' + mockOpenId();
+    const target = '/api/v1/auth/callback/' + encodeURIComponent(platform)
+      + '?code=' + encodeURIComponent(code)
+      + (state ? '&state=' + encodeURIComponent(state) : '');
+    location.href = target;
+  }
+
+  function deny() {
+    if (history.length > 1) { history.back(); return; }
+    location.href = state === 'qrshop' ? '/web/qrshop/index.html' : '/web/vshop/index.html';
+  }
+</script>
+</body>
+</html>

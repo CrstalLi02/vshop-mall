@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.crystal.vshop.mapper.TradeOrderItemMapper">
+
+    <resultMap id="dataMap" type="com.crystal.vshop.entity.TradeOrderItemPO">
+        <id column="id" property="id"/>
+        <result column="order_id" property="orderId"/>
+        <result column="sku_id" property="skuId"/>
+        <result column="sku_name" property="skuName"/>
+        <result column="count" property="count"/>
+        <result column="unit_price" property="unitPrice"/>
+        <result column="discount_price" property="discountPrice"/>
+        <result column="pay_price" property="payPrice"/>
+        <result column="ext_json" property="extJson"/>
+    </resultMap>
+
+    <select id="queryByOrderId" parameterType="java.lang.Long" resultMap="dataMap">
+        SELECT id, order_id, sku_id, sku_name, count, unit_price, discount_price, pay_price, ext_json
+        FROM trade_order_item
+        WHERE order_id = #{orderId}
+    </select>
+
+    <insert id="insert" parameterType="com.crystal.vshop.entity.TradeOrderItemPO"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO trade_order_item (order_id, sku_id, sku_name, count, unit_price, discount_price, pay_price, ext_json)
+        VALUES (#{orderId}, #{skuId}, #{skuName}, #{count}, #{unitPrice}, #{discountPrice}, #{payPrice}, #{extJson})
+    </insert>
+
+    <!-- 热销 SKU TOP N（已支付订单口径：status IN 20,30,40；sku_name 为下单快照） -->
+    <select id="statsTopSku" resultType="map">
+        SELECT i.sku_name AS skuName,
+               COALESCE(SUM(i.count), 0) AS cnt,
+               COALESCE(SUM(i.pay_price), 0) AS gmv
+        FROM trade_order_item i
+        JOIN trade_order o ON o.id = i.order_id
+        WHERE o.status IN (20, 30, 40)
+        GROUP BY i.sku_name
+        ORDER BY cnt DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

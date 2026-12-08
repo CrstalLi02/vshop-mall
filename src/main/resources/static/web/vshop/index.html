@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VShop 商城 · 虚拟商品售卖平台</title>
+<link rel="stylesheet" href="assets/vshop.css">
+</head>
+<body>
+
+<!-- ============ 促销公告条 ============ -->
+<div class="announce"><span class="a-dot"></span>全站虚拟商品 <b>自动秒交付</b> · 支付成功即刻发货 · 支持支付宝 / 微信安全收款</div>
+
+<!-- ============ 顶栏 ============ -->
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="logo" onclick="switchView('home')">
+      <div class="logo-mark"><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg></div>
+      <div><div class="logo-name">VShop 商城</div><div class="logo-sub">虚拟商品 · 自动交付</div></div>
+    </div>
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9aa1b0" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="searchInput" placeholder="搜索电子书 / 兑换码 / API 商品…" onkeydown="if(event.key==='Enter'){onSearch()}">
+      <button class="search-btn" onclick="onSearch()">搜索</button>
+    </div>
+    <div class="user-area" id="userArea"></div>
+  </div>
+</header>
+
+<!-- ============ 分类导航条 ============ -->
+<nav class="catnav">
+  <div class="catnav-in">
+    <div class="catnav-all" onclick="goHomeAll()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      全部商品
+    </div>
+    <div class="catnav-sp"></div>
+    <a class="catnav-link" data-v="home" onclick="switchView('home')">首页</a>
+    <a class="catnav-link" data-v="coupon" onclick="switchView('coupon')">领券中心</a>
+    <a class="catnav-link" data-v="orders" onclick="switchView('orders')">我的订单</a>
+    <a class="catnav-link" data-v="addr" onclick="switchView('addr')">收货地址</a>
+    <a class="catnav-link" data-v="cs" onclick="switchView('cs')">AI 客服</a>
+  </div>
+</nav>
+
+<main class="main">
+
+  <!-- ============ 首页 ============ -->
+  <section class="view on" id="view-home">
+    <div class="banner-zone">
+      <div class="banner" onclick="state.sort='sales';renderSorts();renderProducts();window.scrollTo({top:320,behavior:'smooth'})">
+        <div class="banner-kicker">XIAOFU VIRTUAL STORE</div>
+        <h1>数字好物 <span class="hl">即买即得</span></h1>
+        <p>电子书支付后秒发邮箱，兑换码自动出码，API 商品自动开通 —— 全流程自动化交付，无需等待人工处理。</p>
+        <span class="banner-cta">抢购热卖好物 →</span>
+      </div>
+      <div class="banner-side">
+        <div class="side-card">
+          <div class="sc-head">
+            <div class="sc-avatar" id="scAvatar">客</div>
+            <div>
+              <div class="sc-name" id="scName">Hi，欢迎来到VShop 商城</div>
+              <div class="sc-tip" id="scTip">登录后下单，好物即刻到手</div>
+            </div>
+          </div>
+          <div class="sc-links">
+            <button onclick="switchView('orders')">📦 我的订单</button>
+            <button onclick="switchView('coupon')">🎫 领券中心</button>
+            <button onclick="switchView('addr')">📍 收货地址</button>
+            <button onclick="switchView('cs')">🤖 AI 客服</button>
+          </div>
+        </div>
+        <div class="side-card side-promo">
+          <div class="sp-title">⚡ 自动交付引擎</div>
+          <div class="sp-desc">交易服务驱动，支付成功即刻发货；支持兑换码 / 权益 / API / 邮件 / 物流五种交付方式。</div>
+          <div class="sp-tags">
+            <span class="sp-tag">秒级发货</span><span class="sp-tag">官方收款</span><span class="sp-tag">售后可退</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guarantee-row">
+      <div class="g-item">
+        <div class="g-icon" style="background:var(--brand-weak)"><svg width="19" height="19" viewBox="0 0 16 16" fill="var(--brand)"><path d="M13 3H7v1h6v8h1V3zM3 5h8v9H3z"/></svg></div>
+        <div><b>自动交付</b><span>支付成功即刻发货</span></div>
+      </div>
+      <div class="g-item">
+        <div class="g-icon" style="background:var(--brand-weak)"><svg width="18" height="18" viewBox="0 0 16 16" fill="var(--brand)"><path d="M8 1a7 7 0 1 0 7 7A7 7 0 0 0 8 1zm.7 10.9H7.3V7.2h1.4v4.7zM8 5.9a.9.9 0 1 1 .9-.9.9.9 0 0 1-.9.9z"/></svg></div>
+        <div><b>官方渠道</b><span>支付宝 / 微信安全收款</span></div>
+      </div>
+      <div class="g-item">
+        <div class="g-icon" style="background:var(--brand-weak)"><svg width="18" height="18" viewBox="0 0 16 16" fill="var(--brand)"><path d="M8 1l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 11.8 3.8 14l.8-4.7L1.2 6l4.7-.7L8 1z"/></svg></div>
+        <div><b>售后保障</b><span>符合条件的订单支持退款</span></div>
+      </div>
+      <div class="g-item" style="cursor:pointer" onclick="switchView('cs')">
+        <div class="g-icon" style="background:var(--brand-weak)"><svg width="18" height="18" viewBox="0 0 16 16" fill="var(--brand)"><path d="M8 1a7 7 0 1 0 7 7A7 7 0 0 0 8 1zm.7 10.9H7.3V7.2h1.4v4.7zM8 5.9a.9.9 0 1 1 .9-.9.9.9 0 0 1-.9.9z"/></svg></div>
+        <div><b>AI 客服</b><span>7×24 在线答疑</span></div>
+      </div>
+    </div>
+
+    <div class="floor-head">
+      <div class="floor-bar"></div>
+      <h2>热销好物</h2>
+      <span class="fh-sub">虚拟商品 · 自动秒发</span>
+    </div>
+    <div class="filter-row">
+      <div id="catRow" class="filter-cats"></div>
+      <div id="sortRow" class="filter-sorts"></div>
+    </div>
+    <div class="grid-products" id="productGrid"></div>
+    <button class="load-more" id="loadMoreBtn" style="display:none" onclick="loadProducts(false)">加载更多</button>
+  </section>
+
+  <!-- ============ 领券中心 ============ -->
+  <section class="view" id="view-coupon">
+    <div class="floor-head">
+      <div class="floor-bar"></div>
+      <h2>领券中心</h2>
+      <span class="fh-sub">先领券，下单更划算</span>
+    </div>
+    <div class="mine-tabs">
+      <button class="cat-tab on" data-m="-1" onclick="loadMyCoupons(-1,this)">可领取</button>
+      <button class="cat-tab" data-m="0" onclick="loadMyCoupons(0,this)">未使用</button>
+      <button class="cat-tab" data-m="1" onclick="loadMyCoupons(1,this)">已使用</button>
+      <button class="cat-tab" data-m="2" onclick="loadMyCoupons(2,this)">已过期</button>
+    </div>
+    <div class="coupon-grid" id="couponGrid"></div>
+  </section>
+
+  <!-- ============ 我的订单 ============ -->
+  <section class="view" id="view-orders">
+    <div class="floor-head">
+      <div class="floor-bar"></div>
+      <h2>我的订单</h2>
+      <span class="fh-sub">交易与交付记录</span>
+    </div>
+    <div class="order-tabs" id="orderTabs"></div>
+    <div id="orderList"></div>
+  </section>
+
+  <!-- ============ 收货地址 ============ -->
+  <section class="view" id="view-addr">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+      <div class="floor-head" style="margin:0">
+        <div class="floor-bar"></div>
+        <h2>收货地址</h2>
+      </div>
+      <button class="btn btn-pri" onclick="openAddrForm()">＋ 新增地址</button>
+    </div>
+    <div class="addr-grid" id="addrGrid"></div>
+  </section>
+
+  <!-- ============ AI 客服 ============ -->
+  <section class="view" id="view-cs">
+    <div class="chat-wrap">
+      <div class="chat-head">
+        <div class="bot-avatar">AI</div>
+        <div><b>AI 客服 · 小V</b><small>查订单 / 逛商品 / 售后引导，7×24 在线</small></div>
+        <div class="chat-online"><span class="co-dot"></span>在线</div>
+      </div>
+      <div class="chat-body" id="chatBody"></div>
+      <div class="chat-login-hint" id="chatLoginHint" style="display:none">
+        <span>登录后可与 AI 客服对话，查询订单进度、推荐商品、解答发货与退款问题</span>
+        <button class="btn btn-pri" onclick="goLogin('index.html?v=cs')">立即登录</button>
+      </div>
+      <div class="chat-quick">
+        <button onclick="quickAsk('推荐几本热门电子书')">推荐热门电子书</button>
+        <button onclick="quickAsk('查一下我最近的订单')">查我最近的订单</button>
+        <button onclick="quickAsk('电子书怎么发货？')">电子书怎么发货？</button>
+        <button onclick="quickAsk('商品有问题怎么退款？')">怎么退款？</button>
+      </div>
+      <div class="chat-foot">
+        <textarea id="chatInput" placeholder="输入问题，Enter 发送…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
+        <button class="btn btn-pri" id="chatSendBtn" onclick="sendChat()">发送</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ 页脚 ============ -->
+<footer class="footer">
+  <div class="footer-in">
+    <div class="f-brand">VShop 商城</div>
+    <div class="f-links">
+      <a onclick="switchView('coupon')">领券中心</a>
+      <a onclick="switchView('orders')">我的订单</a>
+      <a onclick="switchView('addr')">收货地址</a>
+      <a onclick="switchView('cs')">AI 客服</a>
+      <a href="/web/vshop/admin/index.html" target="_blank">运营管理端</a>
+    </div>
+    <div class="f-copy">© 2026 vshop-mall · 虚拟商品自动交付由交易服务驱动</div>
+  </div>
+</footer>
+
+<!-- 回到顶部 -->
+<div class="backtop" id="backtop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#4b5675" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+</div>
+
+<!-- ============ 登录引导浮层（轻提示，主入口为独立登录页） ============ -->
+<div class="mask" id="loginMask">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('loginMask')">✕</button>
+    <h3><span class="h3-accent">登录VShop 商城</span></h3>
+    <div class="form-tip" style="font-size:.88rem;line-height:2">
+      登录后可下单购买、领取优惠券、管理订单与地址、与 AI 客服对话。<br>
+      点击下方按钮前往登录页，登录完成后自动回到当前页面。
+    </div>
+    <button class="btn btn-pri btn-block" style="margin-top:18px" onclick="goLogin()">前往登录</button>
+  </div>
+</div>
+
+<!-- ============ 商品详情 ============ -->
+<div class="mask" id="detailMask">
+  <div class="modal wide" id="detailModal"></div>
+</div>
+
+<!-- ============ 订单详情 ============ -->
+<div class="mask" id="orderDetailMask">
+  <div class="modal wide" id="orderDetailModal"></div>
+</div>
+
+<!-- ============ 地址表单 ============ -->
+<div class="mask" id="addrMask">
+  <div class="modal" id="addrModal"></div>
+</div>
+
+<script src="../lib/qrcode.min.js"></script>
+<script src="assets/region-data.js"></script>
+<script src="assets/vshop-common.js"></script>
+<script>
+/* ================================================================
+ * VShop 商城 · 主页（用户端 SPA · 京东/淘宝风重设计版）
+ * 首页商品卡 → 独立详情页 product.html?id=；
+ * 登录 → 独立登录页 login.html?redirect=；
+ * AI 客服：登录态保护 + 后端建会话（首聊不传 sessionId）+ 导购卡片渲染。
+ * ================================================================ */
+'use strict';
+
+/* ---------- 页面状态 ---------- */
+let state = {
+  view: 'home',
+  products: [], total: 0, page: 1, size: 12, cat: 'all', keyword: '', sort: 'default',
+  orderTab: 'all',
+  addresses: []
+};
+
+function renderUserArea() {
+  const u = userInfo();
+  $('userArea').innerHTML = authed() && u
+    ? `<div class="user-chip" onclick="switchView('orders')">
+         <div class="avatar">${esc((u.nickname || u.username || '客')[0])}</div>
+         <span>${esc(u.nickname || u.username)}</span>
+       </div>
+       <button class="logout-link" onclick="doLogout()">退出</button>`
+    : `<button class="btn-login" onclick="goLogin()">登录 / 注册</button>`;
+  /* 侧栏欢迎卡同步 */
+  $('scAvatar').textContent = authed() && u ? esc((u.nickname || u.username || '客')[0]) : '客';
+  $('scName').textContent = authed() && u ? 'Hi，' + (u.nickname || u.username) : 'Hi，欢迎来到VShop 商城';
+  $('scTip').textContent = authed() ? '下单后好物秒级交付到账' : '登录后下单，好物即刻到手';
+}
+function doLogout() {
+  api('/api/v1/auth/logout', { method: 'POST' }).catch(() => {});
+  localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); localStorage.removeItem(REFRESH_KEY);
+  renderUserArea(); toast('已退出登录', 'ok');
+  if (state.view === 'orders' || state.view === 'addr' || state.view === 'cs') switchView(state.view);
+}
+/* 未登录打开登录引导浮层（按钮真正跳独立登录页） */
+function openLogin() { openModal('loginMask'); }
+
+/* ================================================================
+ * 视图切换
+ * ================================================================ */
+function switchView(v) {
+  /* 切视图先收掉所有浮层（收银台/确认单/登录引导等）：
+     支付成功后浮层常驻时直接点导航，否则会被全屏遮罩拦截造成「点了没反应」 */
+  document.querySelectorAll('.mask.on').forEach(m => m.classList.remove('on'));
+  state.view = v;
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('on'));
+  $('view-' + v).classList.add('on');
+  document.querySelectorAll('.catnav-link').forEach(el => el.classList.toggle('on', el.dataset.v === v));
+  stopCashierPoll();
+  if (v === 'home' && !state.products.length) loadProducts(true);
+  if (v === 'coupon') loadMyCoupons(-1, document.querySelector('[data-m="-1"]'));
+  if (v === 'orders') { renderOrderTabs(); loadOrders(); }
+  if (v === 'addr') loadAddresses();
+  if (v === 'cs') initChat();
+  window.scrollTo({ top: 0 });
+}
+
+/* ================================================================
+ * 首页 · 商品网格（卡片点击跳独立详情页）
+ * ================================================================ */
+function renderCats() {
+  const cats = [['all', '全部'], ...Object.entries(DELIVERY_META).map(([k, m]) => [k, m.label])];
+  $('catRow').innerHTML = cats.map(([k, n]) =>
+    `<button class="cat-tab${state.cat === k ? ' on' : ''}" onclick="pickCat('${k}')">${n}</button>`).join('');
+}
+/* 「全部商品」入口：回首页并清空分类/搜索筛选 */
+function goHomeAll() {
+  state.cat = 'all'; state.keyword = ''; $('searchInput').value = '';
+  renderCats();
+  if (state.view !== 'home') switchView('home'); else renderProducts();
+}
+function pickCat(k) {
+  state.cat = k; renderCats(); renderProducts();
+  if (state.view !== 'home') switchView('home');
+}
+const SORTS = [['default', '综合'], ['sales', '销量'], ['priceAsc', '价格从低到高'], ['priceDesc', '价格从高到低']];
+function renderSorts() {
+  $('sortRow').innerHTML = SORTS.map(([k, n]) =>
+    `<span class="sort-item${state.sort === k ? ' on' : ''}" onclick="state.sort='${k}';renderSorts();renderProducts()">${n}</span>`).join('');
+}
+function filteredProducts() {
+  const list = state.products.filter(p => {
+    if (state.cat !== 'all' && p.deliveryType !== state.cat) return false;
+    if (state.keyword && !(p.productName || '').toLowerCase().includes(state.keyword.toLowerCase())) return false;
+    return true;
+  });
+  const minPriceOf = p => Math.min(...(p.skus || []).map(s => s.price || 0), Infinity);
+  const salesOf = p => (p.skus || []).reduce((a, s) => a + (s.sales || 0), 0);
+  if (state.sort === 'sales') return list.sort((a, b) => salesOf(b) - salesOf(a));
+  if (state.sort === 'priceAsc') return list.sort((a, b) => minPriceOf(a) - minPriceOf(b));
+  if (state.sort === 'priceDesc') return list.sort((a, b) => minPriceOf(b) - minPriceOf(a));
+  return list;
+}
+function renderProducts() {
+  const list = filteredProducts();
+  if (!list.length) {
+    $('productGrid').innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="e-icon">···</div><p>${state.keyword ? '没有找到「' + esc(state.keyword) + '」相关商品' : '暂无上架商品，运营上架后即刻展示'}</p></div>`;
+    $('loadMoreBtn').style.display = 'none'; return;
+  }
+  $('productGrid').innerHTML = list.map(p => {
+    const m = DELIVERY_META[p.deliveryType] || {};
+    const minPrice = Math.min(...(p.skus || []).map(s => s.price || 0), Infinity);
+    const sales = (p.skus || []).reduce((a, s) => a + (s.sales || 0), 0);
+    const stock = (p.skus || []).reduce((a, s) => a + (s.stock || 0), 0);
+    const market = (p.skus || []).find(s => s.marketPrice);
+    const priceInt = isFinite(minPrice) ? fen2yuan(minPrice).split('.')[0] : '0';
+    const priceDec = isFinite(minPrice) ? fen2yuan(minPrice).split('.')[1] : '00';
+    return `<div class="p-card" onclick="location.href='product.html?id=${p.productId}'">
+      <div class="p-cover" style="background:${gradOf(p.productId, p.deliveryType)}">
+        <span class="d-badge">${esc(m.label || p.deliveryType)} · ${esc(m.tag || '')}</span>
+        ${stock > 0 && stock <= 5 ? `<span class="stock-badge low">仅剩 ${stock} 件</span>`
+          : `<span class="stock-badge">${stock > 0 ? '有货' : '售罄'}</span>`}
+        ${sales >= 100 ? '<span class="hot-badge">热卖</span>' : ''}
+        <span class="cover-mark">${m.mark || 'STORE'}</span>
+      </div>
+      <div class="p-info">
+        <div class="p-name">${esc(p.productName)}</div>
+        <div class="p-desc">${esc(p.description || '')}</div>
+        <div class="p-bottom">
+          <span class="p-price"><span class="pp-int">${priceInt}</span>.${priceDec}</span>
+          ${market && market.marketPrice > minPrice ? `<span class="p-market">¥${fen2yuan(market.marketPrice)}</span>` : ''}
+          <span class="p-sales">已售 ${sales}</span>
+        </div>
+        <div class="p-buybar">
+          <span class="p-tag">${esc(m.tag || '自动交付')}</span>
+          <span class="p-buy">立即抢购</span>
+        </div>
+      </div></div>`;
+  }).join('');
+  $('loadMoreBtn').style.display = state.products.length < state.total ? 'block' : 'none';
+}
+async function loadProducts(reset) {
+  if (reset) {
+    state.page = 1; state.products = []; state.total = 0;
+    $('productGrid').innerHTML = Array(8).fill(0).map(() =>
+      `<div class="skeleton-card"><div class="sk-cover"></div><div class="sk-line" style="width:80%"></div><div class="sk-line" style="width:50%"></div></div>`).join('');
+  }
+  try {
+    const [list, total] = await Promise.all([
+      api(`/api/v1/product/page?page=${state.page}&size=${state.size}`),
+      api('/api/v1/product/page-total').catch(() => 0)
+    ]);
+    state.products = reset ? list : state.products.concat(list);
+    state.total = Number(total) || state.products.length;
+    renderProducts();
+  } catch (e) {
+    $('productGrid').innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="e-icon">···</div><p>${esc(e.message)}</p></div>`;
+  }
+}
+function onSearch() { state.keyword = $('searchInput').value.trim(); if (state.view !== 'home') switchView('home'); else renderProducts(); }
+
+/* ================================================================
+ * 我的订单
+ * ================================================================ */
+function renderOrderTabs() {
+  const tabs = [['all', '全部'], ['CREATED', '待支付'], ['PAID', '已支付'], ['DELIVERED', '已发货'], ['COMPLETED', '已完成'], ['REFUNDED', '已退款']];
+  $('orderTabs').innerHTML = tabs.map(([k, n]) =>
+    `<button class="order-tab${state.orderTab === k ? ' on' : ''}" onclick="state.orderTab='${k}';renderOrderTabs();loadOrders()">${n}</button>`).join('');
+}
+async function loadOrders() {
+  $('orderList').innerHTML = `<div class="empty"><div class="e-icon">···</div><p>加载中…</p></div>`;
+  if (!authed()) { $('orderList').innerHTML = loginEmptyHtml('登录后查看我的订单', 'orders'); return; }
+  try {
+    const list = await api('/api/v1/trade/order/page?page=1&size=50');
+    const filtered = state.orderTab === 'all' ? list : list.filter(o => o.status === state.orderTab);
+    if (!filtered.length) { $('orderList').innerHTML = `<div class="empty"><div class="e-icon">···</div><p>暂无订单，<a onclick="switchView('home')" style="cursor:pointer">去逛逛</a></p></div>`; return; }
+    $('orderList').innerHTML = filtered.map(orderCard).join('');
+  } catch (e) { $('orderList').innerHTML = `<div class="empty"><div class="e-icon">···</div><p>${esc(e.message)}</p></div>`; }
+}
+/* 未登录视图占位（带登录按钮，跳独立登录页） */
+function loginEmptyHtml(text, v) {
+  return `<div class="empty" style="padding:50px 0"><div class="e-icon">🔒</div><p>${text}</p>
+    <button class="btn btn-pri" style="margin-top:16px" onclick="goLogin('index.html?v=${v}')">立即登录</button></div>`;
+}
+/* 退款策略判定：商品配置了不可退 / 超过退款时限时不展示申请退款入口（后端申请时兜底校验） */
+function refundAllowed(o) {
+  const p = o.refundPolicy;
+  if (p && p.refundable === false) return false;
+  if (p && p.refundDays > 0 && o.payTime) {
+    if (Date.now() - new Date(o.payTime).getTime() > p.refundDays * 86400000) return false;
+  }
+  return true;
+}
+function orderCard(o) {
+  const st = ORDER_STATUS[o.status] || { text: o.status, cls: 'b-gray' };
+  const items = o.items || [];
+  const first = items[0] || {};
+  const dt = DELIVERY_META[o.deliveryType] || {};
+  const acts = [];
+  if (o.status === 'CREATED') acts.push(`<button class="btn btn-pri btn-sm" onclick="repay('${o.orderNo}')">去支付</button>`,
+                                   `<button class="btn btn-line btn-sm" onclick="cancelOrder('${o.orderNo}')">取消</button>`);
+  if (['PAID', 'DELIVERED', 'COMPLETED'].includes(o.status)) {
+    if (refundAllowed(o)) acts.push(`<button class="btn btn-danger btn-sm" onclick="applyAftersale('${o.orderNo}')">申请退款</button>`);
+    else acts.push(`<span class="badge b-gray" style="font-size:.72rem">不支持退款</span>`);
+  }
+  if (o.deliveryType === 'express' && ['DELIVERED', 'COMPLETED'].includes(o.status)) acts.push(`<button class="btn btn-line btn-sm" onclick="showLogistics('${o.orderNo}')">物流</button>`);
+  acts.push(`<button class="btn btn-line btn-sm" onclick="openOrderDetail('${o.orderNo}')">详情</button>`);
+  const dl = (o.deliveries || []).map(d => extractDownloadUrl(d.deliveryContent)).find(Boolean);
+  if (dl && ['DELIVERED', 'COMPLETED'].includes(o.status)) acts.unshift(`<a class="btn btn-sm" style="background:var(--accent-weak);color:var(--accent)" href="${dl}" download>⬇️ 下载</a>`);
+  return `<div class="order-card">
+    <div class="order-head">
+      <span class="no">${esc(o.orderNo)}</span><span>${fmtTime(o.createTime || new Date())}</span>
+      <span class="badge ${st.cls}" style="margin-left:auto">${st.text}</span>
+    </div>
+    <div class="order-body">
+      <div class="order-thumb" style="background:${gradOf(o.orderId || 0, o.deliveryType)}"><span class="cover-mark">${dt.mark || 'STORE'}</span></div>
+      <div class="order-mid">
+        <div class="order-title" onclick="location.href='product.html?id=${first.productId || o.productId || ''}'">${esc(items.map(i => i.skuName).join(' / ') || '商品快照')}</div>
+        <div class="order-sub">${esc(dt.label || o.deliveryType || '')} · ${first.count || o.productCount || 1} 件
+          ${o.couponAmount ? ` · 券抵 ¥${fen2yuan(o.couponAmount)}` : ''}</div>
+      </div>
+      <div class="order-amount">
+        <div class="order-pay">${fen2yuan(o.payPrice)}</div>
+        ${o.discountPrice && o.discountPrice !== o.payPrice ? `<div style="font-size:.74rem;color:var(--ink-3);text-decoration:line-through">¥${fen2yuan(o.totalPrice)}</div>` : ''}
+      </div>
+    </div>
+    <div class="order-foot">${acts.join('')}</div>
+  </div>`;
+}
+async function repay(orderNo) {
+  try {
+    const c = await api(`/api/v1/payment/cashier?orderNo=${orderNo}`);
+    openCashier({ orderNo, payPrice: c.amount, channelCode: c.channelCode, prepayInfo: c.prepayInfo, payUrl: c.payUrl });
+  } catch (e) { toast(e.message, 'err'); }
+}
+async function cancelOrder(orderNo) {
+  if (!confirm('确认取消该订单？未支付订单取消后库存立即回补。')) return;
+  try { await api('/api/v1/trade/order/cancel', { method: 'POST', body: { orderNo } }); toast('订单已取消', 'ok'); loadOrders(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+async function applyAftersale(orderNo) {
+  /* 策略提示：审批模式 / 退款时限在确认弹窗中明示（后端申请时兜底校验） */
+  let tip = '请输入退款原因（仅退款，款项将原路退回）：';
+  let order = null;
+  try { order = (await api(`/api/v1/trade/order/detail?orderNo=${orderNo}`)); } catch (_) {}
+  const p = order && order.refundPolicy;
+  if (p && p.refundMode === 'audit') tip = '该商品退款需管理员审核，通过后原路退回。请输入退款原因：';
+  else if (p && p.refundDays > 0) tip = `支付后 ${p.refundDays} 天内可申请退款，款项原路退回。请输入退款原因：`;
+  const reason = prompt(tip, '商品内容与描述不符');
+  if (reason === null) return;
+  if (!reason.trim()) return toast('请填写退款原因', 'err');
+  try {
+    const r = await api('/api/v1/trade/aftersale/apply', { method: 'POST', body: { orderNo, reason: reason.trim() } });
+    if (r.status === 'AUDIT' || r.status === 5) toast('退款申请已提交，等待管理员审核', 'ok');
+    else toast('退款申请已提交：' + (r.statusDesc || r.status), 'ok');
+    loadOrders();
+  } catch (e) { toast(e.message, 'err'); }
+}
+async function showLogistics(orderNo) {
+  try {
+    const tracks = await api(`/api/v1/trade/logistics/track?orderNo=${orderNo}`);
+    const body = (tracks || []).map(t => `
+      <div class="dl-step"><div class="dl-dot${t.state === '3' || t.state === '4' ? '' : ' gray'}"></div>
+        <div><div class="dl-text">${esc(t.acceptStation || '')}</div><div class="dl-time">${esc(t.acceptTime || '')}</div></div></div>`).join('');
+    $('orderDetailModal').innerHTML = `
+      <button class="modal-close" onclick="closeModal('orderDetailMask')">✕</button>
+      <h3><span class="h3-accent">物流轨迹</span> · ${esc(orderNo)}</h3>
+      <div class="dl-steps">${body || '<div class="empty"><p>暂无物流轨迹，发货后可查询</p></div>'}</div>`;
+    openModal('orderDetailMask');
+  } catch (e) { toast(e.message, 'err'); }
+}
+async function openOrderDetail(orderNo) {
+  try {
+    const o = await api(`/api/v1/trade/order/detail?orderNo=${orderNo}`);
+    const st = ORDER_STATUS[o.status] || { text: o.status, cls: 'b-gray' };
+    const kv = (k, v, cls) => `<div class="kv"><span class="k">${k}</span><span class="v ${cls || ''}">${v}</span></div>`;
+    const deliveries = (o.deliveries || []).map(d => {
+      const dl = extractDownloadUrl(d.deliveryContent);
+      const dm = DELIVERY_META[d.deliveryType] || {};
+      return `<div class="delivery-block"><span class="d-tag">${esc(dm.label || d.deliveryType)} · ${fmtTime(d.deliverTime)}</span><br>
+        ${dl ? `<a href="${dl}" download>⬇️ 点击下载商品文件</a>` : esc(d.deliveryContent || '')}</div>`;
+    }).join('') || '<div class="kv"><span class="k"></span><span class="v" style="color:var(--ink-3)">暂无交付记录</span></div>';
+    /* 订单状态时间线：下单 → 支付 → 交付 → 完成 */
+    const stepTime = key => { const d = (o.deliveries || []).find(x => x.deliverTime); return key === 'pay' ? fmtTime(o.payTime) : key === 'deliver' && d ? fmtTime(d.deliverTime) : ''; };
+    const ORDER_FLOW = [
+      ['下单', o.createTime ? 'done' : ''],
+      ['支付', ['PAID', 'DELIVERED', 'COMPLETED', 'REFUNDED'].includes(o.status) ? 'done' : ''],
+      ['交付', ['DELIVERED', 'COMPLETED', 'REFUNDED'].includes(o.status) ? 'done' : ''],
+      ['完成', ['COMPLETED', 'REFUNDED'].includes(o.status) ? 'done' : '']
+    ];
+    const flowHtml = `<div class="tl">${ORDER_FLOW.map(([name, cls]) => `
+      <div class="tl-step ${cls}"><div class="tl-dot"></div>
+        <div class="tl-name">${name}</div>
+        <div class="tl-time">${name === '下单' ? fmtTime(o.createTime) : name === '支付' ? stepTime('pay') : name === '交付' ? stepTime('deliver') : (['COMPLETED', 'REFUNDED'].includes(o.status) ? '已闭环' : '')}</div>
+      </div>`).join('')}</div>`;
+    $('orderDetailModal').innerHTML = `
+      <button class="modal-close" onclick="closeModal('orderDetailMask')">✕</button>
+      <h3><span class="h3-accent">订单详情</span> <span class="badge ${st.cls}" style="vertical-align:2px">${st.text}</span></h3>
+      ${flowHtml}
+      ${kv('订单号', esc(o.orderNo))}${kv('下单时间', fmtTime(o.createTime))}${kv('支付时间', fmtTime(o.payTime))}
+      ${kv('支付渠道', esc(o.payChannelCode || '-'))}${kv('实付金额', '¥' + fen2yuan(o.payPrice), 'price')}
+      ${o.couponAmount ? kv('券抵扣', '-¥' + fen2yuan(o.couponAmount)) : ''}
+      ${kv('交付方式', esc((DELIVERY_META[o.deliveryType] || {}).label || o.deliveryType))}
+      ${o.receiverEmail ? kv('收件邮箱', esc(o.receiverEmail)) : ''}
+      ${o.receiverName ? kv('收货信息', esc(o.receiverName) + ' ' + esc(o.receiverPhone || '') + '<br>' + esc(o.receiverAddress || '')) : ''}
+      <div class="detail-sec"><h4>商品清单</h4>
+        ${(o.items || []).map(i => kv(esc(i.skuName) + ' × ' + i.count, '¥' + fen2yuan(i.payPrice), 'price')).join('')}</div>
+      <div class="detail-sec"><h4>交付记录</h4>${deliveries}</div>
+      ${o.deliveryType === 'express' && ['DELIVERED', 'COMPLETED'].includes(o.status)
+        ? `<button class="btn btn-line btn-block" style="margin-top:12px" onclick="closeModal('orderDetailMask');showLogistics('${esc(o.orderNo)}')">查看物流轨迹</button>` : ''}`;
+    openModal('orderDetailMask');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+/* ================================================================
+ * 领券中心
+ * ================================================================ */
+async function loadMyCoupons(mode, btn) {
+  document.querySelectorAll('.mine-tabs .cat-tab').forEach(el => el.classList.remove('on'));
+  if (btn) btn.classList.add('on');
+  const grid = $('couponGrid');
+  if (mode === -1) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="e-icon">···</div><p>加载中…</p></div>`;
+    try {
+      const list = await api('/api/v1/trade/coupon/list?limit=50');
+      grid.innerHTML = list.length ? list.map(c => {
+        const pct = c.totalCount ? Math.min(100, Math.round((c.issuedCount || 0) / c.totalCount * 100)) : 0;
+        return `<div class="coupon-card">
+          <div class="coupon-left"><div class="coupon-val">${fen2yuan(c.deductAmount)}</div><div class="coupon-cond">满 ¥${fen2yuan(c.minSpend)} 可用</div></div>
+          <div class="coupon-right">
+            <div class="coupon-name">${esc(c.couponName)}</div>
+            <div class="coupon-date">${fmtTime(c.validStart)} ~ ${fmtTime(c.validEnd)}</div>
+            <div class="coupon-op">
+              <div class="coupon-progress"><i style="width:${pct}%"></i></div>
+              <span style="font-size:.72rem;color:var(--ink-3)">${c.totalCount - (c.issuedCount || 0)} 张剩余</span>
+              <button class="btn btn-pri btn-sm" onclick="receiveCoupon(${c.couponId})">立即领取</button>
+            </div></div></div>`;
+      }).join('') : `<div class="empty" style="grid-column:1/-1"><div class="e-icon">···</div><p>暂无可领取的优惠券</p></div>`;
+    } catch (e) { grid.innerHTML = `<div class="empty"><p>${esc(e.message)}</p></div>`; }
+    return;
+  }
+  if (!authed()) { grid.innerHTML = loginEmptyHtml('登录后查看我的优惠券', 'coupon'); return; }
+  grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="e-icon">···</div><p>加载中…</p></div>`;
+  try {
+    const list = await api(`/api/v1/trade/coupon/mine?status=${mode}&limit=50`);
+    grid.innerHTML = list.length ? list.map(c => {
+      const used = c.status === 1;
+      return `<div class="coupon-card${used ? ' used' : ''}">
+        <div class="coupon-left"><div class="coupon-val">${fen2yuan(c.deductAmount)}</div><div class="coupon-cond">满 ¥${fen2yuan(c.minSpend)} 可用</div></div>
+        <div class="coupon-right">
+          <div class="coupon-name">${esc(c.couponName)}</div>
+          <div class="coupon-date">领取于 ${fmtTime(c.receiveTime)}</div>
+          <div class="coupon-op">
+            ${used ? `<span class="badge b-gray">已用于 ${esc(c.usedOrderNo || '')}</span>` : ''}
+            ${c.status === 0 ? '<span class="badge b-green">未使用 · 下单时选用</span>' : ''}
+            ${c.status === 2 ? '<span class="badge b-gray">已过期</span>' : ''}
+          </div></div></div>`;
+    }).join('') : `<div class="empty" style="grid-column:1/-1"><div class="e-icon">···</div><p>暂无该状态优惠券</p></div>`;
+  } catch (e) { grid.innerHTML = `<div class="empty"><p>${esc(e.message)}</p></div>`; }
+}
+
+/* ================================================================
+ * 收货地址
+ * ================================================================ */
+async function loadAddresses() {
+  if (!authed()) { $('addrGrid').innerHTML = loginEmptyHtml('登录后管理收货地址', 'addr'); return; }
+  try {
+    state.addresses = await api('/api/v1/trade/address/list');
+    $('addrGrid').innerHTML = state.addresses.length ? state.addresses.map(a => `
+      <div class="addr-card">
+        <div class="a-head"><span class="a-name">${esc(a.receiver)}</span><span class="a-tel">${esc(a.phone)}</span>
+          ${a.isDefault ? '<span class="tag-default">默认</span>' : ''}</div>
+        <div class="a-detail">${esc(a.province)} ${esc(a.city)} ${esc(a.region)}<br>${esc(a.detailAddress)}${a.email ? `<br>📧 ${esc(a.email)}` : ''}</div>
+        <div class="a-ops">
+          ${!a.isDefault ? `<button onclick="setDefaultAddr('${a.addressNo}')">设为默认</button>` : ''}
+          <button onclick="editAddr('${a.addressNo}')">编辑</button>
+          <button class="del" onclick="deleteAddr('${a.addressNo}')">删除</button>
+        </div></div>`).join('') : `<div class="empty" style="grid-column:1/-1"><div class="e-icon">···</div><p>暂无收货地址，点击右上角新增</p></div>`;
+  } catch (e) { $('addrGrid').innerHTML = `<div class="empty"><p>${esc(e.message)}</p></div>`; }
+}
+/* 省市区数据源（assets/region-data.js，含港澳台） */
+const REGIONS = window.VSHOP_REGIONS || [];
+/* 地址表单邮箱状态：编辑时记录原邮箱，判断是否需要验证码 */
+let addrEmailTimer = null;
+
+/* 下拉填充：opts=[{v,label}]；keepEmpty 首项为请选择 */
+function fillSelect(sel, opts, placeholder) {
+  sel.innerHTML = `<option value="">${placeholder}</option>` +
+    opts.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+}
+/* 确保某名称出现在下拉中（编辑旧地址可能不在标准区划数据里，如老手动填写的值） */
+function ensureOption(sel, name) {
+  if (!name) return;
+  if (!Array.from(sel.options).some(o => o.value === name)) {
+    sel.add(new Option(name, name));
+  }
+  sel.value = name;
+}
+function onProvinceChange() {
+  const p = REGIONS.find(x => x[0] === $('afProvince').value);
+  fillSelect($('afCity'), p ? p[1].map(c => c[0]) : [], '请选择城市');
+  onCityChange();
+}
+function onCityChange() {
+  const p = REGIONS.find(x => x[0] === $('afProvince').value);
+  const c = p && p[1].find(x => x[0] === $('afCity').value);
+  fillSelect($('afRegion'), c && Array.isArray(c[1]) ? c[1] : [], '请选择区/县');
+}
+/* 邮箱是否需要验证码：新增填了邮箱，或编辑后邮箱与原值不同 */
+function emailDirty(origEmail) {
+  const cur = ($('afEmail') ? $('afEmail').value.trim() : '');
+  return cur && cur !== (origEmail || '');
+}
+function renderEmailCodeRow(origEmail) {
+  const row = $('afEmailCodeRow');
+  if (!row) return;
+  row.style.display = emailDirty(origEmail) ? '' : 'none';
+}
+function openAddrForm(addr) {
+  const origEmail = addr ? (addr.email || '') : '';
+  $('addrModal').innerHTML = `
+    <button class="modal-close" onclick="closeModal('addrMask')">✕</button>
+    <h3><span class="h3-accent">${addr ? '编辑地址' : '新增地址'}</span></h3>
+    <div class="form-row">
+      <div class="form-item"><label>收件人<span class="req">*</span></label><input type="text" id="afReceiver" value="${esc(addr ? addr.receiver : '')}"></div>
+      <div class="form-item"><label>手机号<span class="req">*</span></label><input type="tel" id="afPhone" value="${esc(addr ? addr.phone : '')}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-item"><label>省份<span class="req">*</span></label><select id="afProvince" onchange="onProvinceChange()"></select></div>
+      <div class="form-item"><label>城市<span class="req">*</span></label><select id="afCity" onchange="onCityChange()"></select></div>
+      <div class="form-item"><label>区/县</label><select id="afRegion"></select></div>
+    </div>
+    <div class="form-item"><label>详细地址<span class="req">*</span></label><textarea id="afDetail" rows="2">${esc(addr ? addr.detailAddress : '')}</textarea></div>
+    <div class="form-item"><label>收件邮箱<span style="font-weight:400;color:var(--ink-3);font-size:.74rem">（虚拟商品电子交付用；新增/变更需验证）</span></label>
+      <div style="display:flex;gap:8px">
+        <input type="email" id="afEmail" value="${esc(origEmail)}" placeholder="如：you@example.com" oninput="renderEmailCodeRow('${esc(origEmail)}')">
+        <button type="button" class="btn btn-line" id="afSendBtn" style="white-space:nowrap;flex-shrink:0" onclick="sendAddrEmailCode('${esc(origEmail)}')">发送验证码</button>
+      </div></div>
+    <div class="form-item" id="afEmailCodeRow" style="display:none"><label>邮箱验证码<span class="req">*</span></label>
+      <input type="text" id="afEmailCode" maxlength="6" placeholder="6 位验证码，5 分钟内有效" style="letter-spacing:3px"></div>
+    <div class="form-item"><label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+      <input type="checkbox" id="afDefault" ${addr && addr.isDefault ? 'checked' : ''}> 设为默认地址</label></div>
+    <button class="btn btn-pri btn-block" onclick="saveAddr(${addr ? `'${addr.addressNo}'` : 'null'}, '${esc(origEmail)}')">保 存</button>`;
+  /* 三级联动初始化 + 编辑态回填 */
+  fillSelect($('afProvince'), REGIONS.map(p => p[0]), '请选择省份');
+  if (addr) {
+    ensureOption($('afProvince'), addr.province); onProvinceChange();
+    ensureOption($('afCity'), addr.city); onCityChange();
+    ensureOption($('afRegion'), addr.region);
+  } else {
+    fillSelect($('afCity'), [], '请选择城市'); fillSelect($('afRegion'), [], '请选择区/县');
+  }
+  renderEmailCodeRow(origEmail);
+  openModal('addrMask');
+}
+/* 发送邮箱验证码（60s 倒计时；频控由后端兜底） */
+async function sendAddrEmailCode(origEmail) {
+  const email = $('afEmail').value.trim();
+  if (!email) return toast('请先填写邮箱', 'err');
+  if (email === (origEmail || '')) return toast('邮箱未变更，无需验证', 'ok');
+  const btn = $('afSendBtn');
+  try {
+    await api('/api/v1/auth/email/send-code', { method: 'POST', body: { email } });
+    toast('验证码已发送，请查收邮箱（注意垃圾箱）', 'ok');
+    renderEmailCodeRow(origEmail);
+    let left = 60;
+    btn.disabled = true; btn.style.opacity = .55;
+    const tick = () => { btn.textContent = left > 0 ? `${left}s 后重发` : '发送验证码';
+      if (left-- <= 0) { clearInterval(addrEmailTimer); addrEmailTimer = null; btn.disabled = false; btn.style.opacity = 1; } };
+    tick(); addrEmailTimer = setInterval(tick, 1000);
+  } catch (e) { toast(e.message, 'err'); }
+}
+function editAddr(no) { openAddrForm(state.addresses.find(a => a.addressNo === no)); }
+async function saveAddr(no, origEmail) {
+  const body = {
+    addressNo: no, receiver: $('afReceiver').value.trim(), phone: $('afPhone').value.trim(),
+    province: $('afProvince').value, city: $('afCity').value, region: $('afRegion').value,
+    detailAddress: $('afDetail').value.trim(), email: $('afEmail').value.trim() || null,
+    isDefault: $('afDefault').checked ? 1 : 0
+  };
+  if (!body.receiver || !body.phone || !body.province || !body.city || !body.detailAddress) return toast('请完整填写地址信息', 'err');
+  /* 省市区联动必选（region 允许空：部分行政区划无下级） */
+  if (!body.city) return toast('请选择城市', 'err');
+  /* 邮箱变更必须携带验证码 */
+  if (emailDirty(origEmail) && !$('afEmailCode').value.trim()) return toast('请填写邮箱验证码', 'err');
+  if (emailDirty(origEmail)) body.emailCode = $('afEmailCode').value.trim();
+  try { await api('/api/v1/trade/address/save', { method: 'POST', body });
+    if (addrEmailTimer) { clearInterval(addrEmailTimer); addrEmailTimer = null; }
+    closeModal('addrMask'); toast('地址已保存', 'ok'); loadAddresses();
+    /* 下单流程中补地址：保存成功自动重回确认订单弹窗（新地址邮箱随之带出）；
+       本页无挂起上下文（详情页跳来）时走 pending 恢复 */
+    if (VS.reopenCheckout) { VS.reopenCheckout = false;
+      if (VS.curSku && VS.curProduct) startCheckout(VS.curSku, VS.curProduct);
+      else resumePendingCheckout(true); }
+  }
+  catch (e) { toast(e.message, 'err'); }
+}
+async function setDefaultAddr(no) {
+  try { await api(`/api/v1/trade/address/set-default?addressNo=${no}`, { method: 'POST' }); toast('已设为默认', 'ok'); loadAddresses(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+async function deleteAddr(no) {
+  if (!confirm('确认删除该地址？')) return;
+  try { await api(`/api/v1/trade/address/delete?addressNo=${no}`, { method: 'POST' }); toast('已删除', 'ok'); loadAddresses(); }
+  catch (e) { toast(e.message, 'err'); }
+}
+
+/* ================================================================
+ * AI 客服（SSE 流式）
+ * 修复点：
+ *  1) 未登录 → 明确提示并跳独立登录页（回跳 ?v=cs 续接）
+ *  2) 首聊 sessionId 传空由后端建会话，从 done 事件取回真实 sessionId 续聊
+ *     （此前前端自造 cs-xxx 会话后端校验「会话不存在」报 0002）
+ *  3) 401/登录失效 → 跳登录页
+ *  4) 处理 card 事件 → 渲染可操作的导购卡片（去购买 / 立即领取）
+ * ================================================================ */
+let chatSessionId = null, chatStarted = false, chatAbort = null;
+function initChat() {
+  $('chatLoginHint').style.display = authed() ? 'none' : 'flex';
+  if (chatStarted) return;
+  chatStarted = true;
+  pushMsg('bot', '您好，我是VShop 商城的 AI 客服。\n可以帮您：推荐商品、查订单进度、解答发货与退款问题。');
+}
+/* 轻量 Markdown 渲染（零依赖）：表格 / 代码块 / 标题 / 列表 / 加粗 / 斜体 / 行内代码 / 链接
+ * 先整体 HTML 转义再解析，保证 LLM 输出中的任意字符不会被当作 HTML 执行 */
+function mdInline(s) {
+  return s
+    .replace(/`([^`]+)`/g, '<code class="md-code">$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+function renderMd(src) {
+  if (!src) return '';
+  const lines = esc(src).split('\n');
+  const flushP = buf => buf.length ? '<p class="md-p">' + buf.map(mdInline).join('<br>') + '</p>' : '';
+  const parseRow = r => r.replace(/^\s*\|/, '').replace(/\|\s*$/, '').split('|').map(c => c.trim());
+  let html = '', pBuf = [], i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    /* 围栏代码块 ``` */
+    if (/^\s*```/.test(line)) {
+      html += flushP(pBuf); pBuf = [];
+      const code = [];
+      i++;
+      while (i < lines.length && !/^\s*```/.test(lines[i])) { code.push(lines[i]); i++; }
+      i++;
+      html += '<pre class="md-pre"><code>' + code.join('\n') + '</code></pre>';
+      continue;
+    }
+    /* 表格：当前行含 | 且下一行是分隔行 |---|---| */
+    if (line.includes('|') && /^\s*\|?[\s:|-]*-[\s:|-]*\|[\s:|-]*$/.test(lines[i + 1] || '') && line.includes('|')) {
+      html += flushP(pBuf); pBuf = [];
+      const header = parseRow(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].trim() && lines[i].includes('|')) { rows.push(parseRow(lines[i])); i++; }
+      html += '<table class="md-table"><thead><tr>' + header.map(c => '<th>' + mdInline(c) + '</th>').join('') + '</tr></thead><tbody>'
+        + rows.map(r => '<tr>' + header.map((_, ci) => '<td>' + mdInline(r[ci] || '') + '</td>').join('') + '</tr>').join('')
+        + '</tbody></table>';
+      continue;
+    }
+    /* 标题 #~#### */
+    const h = line.match(/^\s*(#{1,4})\s+(.+)$/);
+    if (h) { html += flushP(pBuf); pBuf = []; html += '<div class="md-h md-h' + h[1].length + '">' + mdInline(h[2]) + '</div>'; i++; continue; }
+    /* 列表 - / * / 1. */
+    if (/^\s*([-*]|\d+\.)\s+/.test(line)) {
+      html += flushP(pBuf); pBuf = [];
+      const ordered = /^\s*\d+\./.test(line);
+      const items = [];
+      while (i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i])) { items.push(lines[i].replace(/^\s*([-*]|\d+\.)\s+/, '')); i++; }
+      html += '<' + (ordered ? 'ol' : 'ul') + ' class="md-list">' + items.map(t => '<li>' + mdInline(t) + '</li>').join('') + '</' + (ordered ? 'ol' : 'ul') + '>';
+      continue;
+    }
+    /* 空行：结束当前段落 */
+    if (!line.trim()) { html += flushP(pBuf); pBuf = []; i++; continue; }
+    pBuf.push(line);
+    i++;
+  }
+  html += flushP(pBuf);
+  return html;
+}
+function pushMsg(role, text) {
+  const el = document.createElement('div');
+  el.className = 'msg ' + role;
+  /* 用户消息保持纯文本；机器人消息按 Markdown 渲染（表格/加粗/代码等） */
+  el.innerHTML = role === 'user' ? esc(text).replace(/\n/g, '<br>') : renderMd(text);
+  $('chatBody').appendChild(el);
+  $('chatBody').scrollTop = $('chatBody').scrollHeight;
+  return el;
+}
+/* 导购卡片组：插入一组卡片（product / coupon / my_coupon） */
+function pushCards(cards) {
+  if (!cards || !cards.length) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'card-list';
+  wrap.innerHTML = cards.map(c => {
+    const d = c.data || {};
+    if (c.type === 'product') {
+      const m = DELIVERY_META[d.deliveryType] || {};
+      return `<div class="gcard" onclick="location.href='product.html?id=${d.productId}'">
+        <div class="gc-thumb" style="background:${gradOf(d.productId || 0, d.deliveryType)}"><span class="cover-mark">${m.mark || 'STORE'}</span></div>
+        <div class="gc-mid"><div class="gc-name">${esc(d.productName || '')}</div>
+          <div class="gc-sub">${esc(m.label || d.deliveryType || '')} · 已售 ${d.sales || 0}</div></div>
+        <div class="gc-price">${fen2yuan(d.minPrice)}</div>
+        <span class="gc-btn">去购买</span></div>`;
+    }
+    if (c.type === 'coupon') {
+      return `<div class="gcard gc-coupon">
+        <div class="gc-thumb" style="background:var(--grad-brand)">🎫</div>
+        <div class="gc-mid"><div class="gc-name">${esc(d.couponName || '')}</div>
+          <div class="gc-sub">满 ¥${fen2yuan(d.minSpend)} 可用 · 剩余 ${d.remainingCount != null ? d.remainingCount : '?'} 张</div></div>
+        <div class="gc-price">-¥${fen2yuan(d.deductAmount)}</div>
+        <button class="gc-btn" onclick="event.stopPropagation();receiveCoupon(${d.couponId})">立即领取</button></div>`;
+    }
+    /* my_coupon：我的券状态展示 */
+    return `<div class="gcard gc-coupon">
+      <div class="gc-thumb" style="background:var(--grad-brand)">🎫</div>
+      <div class="gc-mid"><div class="gc-name">${esc(d.couponName || '')}</div>
+        <div class="gc-sub">${esc(d.statusDesc || '')}</div></div>
+      <div class="gc-price">-¥${fen2yuan(d.deductAmount)}</div></div>`;
+  }).join('');
+  $('chatBody').appendChild(wrap);
+  $('chatBody').scrollTop = $('chatBody').scrollHeight;
+}
+function quickAsk(q) {
+  if (!authed()) { toast('请先登录后使用 AI 客服', 'err'); goLogin('index.html?v=cs'); return; }
+  $('chatInput').value = q; sendChat();
+}
+async function sendChat() {
+  const input = $('chatInput').value.trim();
+  if (!input) return;
+  /* 登录态保护：未登录给出明确提示并跳独立登录页 */
+  if (!authed()) {
+    toast('请先登录后使用 AI 客服', 'err');
+    goLogin('index.html?v=cs');
+    return;
+  }
+  $('chatInput').value = '';
+  pushMsg('user', input);
+  const bot = pushMsg('bot', '');
+  bot.innerHTML = '<span class="cursor"></span>';
+  $('chatSendBtn').disabled = true;
+  chatAbort = new AbortController();
+  let full = '';
+  try {
+    const buildChatFetch = () => {
+      const headers = { 'Content-Type': 'application/json' };
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+      /* 首聊 sessionId 传空：由后端建会话，避免前端自造会话 ID 触发「会话不存在」 */
+      return fetch(API + '/api/v1/agent/chat/stream', {
+        method: 'POST', headers,
+        body: JSON.stringify({ sessionId: chatSessionId, input, scenario: 'customer_service' }),
+        signal: chatAbort.signal
+      });
+    };
+    let res = await buildChatFetch();
+    /* 401：先静默续签（refreshToken 换新令牌），成功则重试一次 */
+    if (res.status === 401 && localStorage.getItem(REFRESH_KEY) && await refreshAccessToken()) {
+      res = await buildChatFetch();
+    }
+    if (res.status === 401) { handleAuthInvalid(); return; }
+    if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+    const pendingCards = [];
+    const flushCards = () => { if (pendingCards.length) { pushCards(pendingCards.splice(0)); } };
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const events = buf.split('\n\n');
+      buf = events.pop();
+      for (const ev of events) {
+        let name = 'message', dataLines = [];
+        for (const line of ev.split('\n')) {
+          if (line.startsWith('event:')) name = line.slice(6).trim();
+          else if (line.startsWith('data:')) dataLines.push(line.slice(5).replace(/^ /, ''));
+        }
+        const data = dataLines.join('\n');
+        if (name === 'message') { full += data; bot.innerHTML = renderMd(full) + '<span class="cursor"></span>'; $('chatBody').scrollTop = $('chatBody').scrollHeight; }
+        else if (name === 'card') { try { pendingCards.push(JSON.parse(data)); } catch (_) {} }
+        else if (name === 'done') {
+          /* 从完成事件取回后端生成的真实会话 ID，供后续多轮续聊 */
+          try { const doneData = JSON.parse(data); if (doneData && doneData.sessionId) chatSessionId = doneData.sessionId; } catch (_) {}
+          flushCards();
+        }
+        else if (name === 'error') throw new Error(data);
+      }
+    }
+    flushCards();
+    bot.innerHTML = full ? renderMd(full) : '（未返回内容）';
+  } catch (e) {
+    if (e.name === 'AbortError') return;
+    /* error 事件为 JSON：{code, info}；登录失效跳登录页，其余原样展示 */
+    let info = e.message || '';
+    try { const j = JSON.parse(info); info = j.info || info; if (isAuthCode(j.code, j.info)) { bot.remove(); handleAuthInvalid(); return; } } catch (_) {}
+    bot.innerHTML = esc('连接中断：' + info);
+  } finally {
+    $('chatSendBtn').disabled = false;
+    $('chatBody').scrollTop = $('chatBody').scrollHeight;
+  }
+}
+
+/* ---------- 启动 ---------- */
+injectVshopCommonDom();
+renderCats();
+renderSorts();
+renderUserArea();
+loadPayChannels();
+/* ?v= 直达视图（从详情页/登录回跳导航用）；首页商品加载由 switchView 内触发 */
+const initialView = new URLSearchParams(location.search).get('v');
+switchView(['coupon', 'orders', 'addr', 'cs'].includes(initialView) ? initialView : 'home');
+/* 从详情页跳来添加地址（下单补邮箱场景）：地址视图就绪后自动续接挂起的下单弹窗 */
+resumePendingCheckout();
+/* GitHub 授权回调落地（state=vshop 302 到本页）：登录成功后按 sessionStorage 回跳 */
+handleSocialCallbackParams();
+window.addEventListener('scroll', () => {
+  const bt = $('backtop');
+  if (bt) bt.style.display = window.scrollY > 600 ? 'flex' : 'none';
+}, { passive: true });
+</script>
+</body>
+</html>

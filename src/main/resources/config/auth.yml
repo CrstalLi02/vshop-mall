@@ -1,0 +1,74 @@
+# ============================================================
+# 认证场景配置：JWT / 短信 / 社交登录
+# 只放场景结构与默认策略（provider 默认 Mock）；各环境凭据值
+# 在 application-dev/prod/test.yml 提供（同 DB_USERNAME 方式），不在此重复
+# ============================================================
+
+auth:
+  jwt:
+    # 密钥值在各环境配置文件/环境变量提供（AUTH_JWT_SECRET），缺失或为空拒绝启动
+    secret: ${AUTH_JWT_SECRET}
+    access-token-expire-minutes: 30
+    refresh-token-expire-days: 7
+
+  # 短信验证码渠道：mock（验证码落日志，dev 联调） / aliyun（阿里云真实发送）
+  sms:
+    provider: mock
+    aliyun:
+      access-key-id: ${ALIYUN_SMS_ACCESS_KEY_ID}
+      access-key-secret: ${ALIYUN_SMS_ACCESS_KEY_SECRET}
+      # 短信签名（需在阿里云控制台审核通过）
+      sign-name: ${ALIYUN_SMS_SIGN_NAME}
+      # 验证码模板（模板变量为 ${code}）
+      template-code: ${ALIYUN_SMS_TEMPLATE_CODE}
+
+  # 登录方式开关（逗号分隔的 loginType 清单，前端按此动态展示可用的登录 Tab）
+  # 可选值：password（账号密码）/ sms（短信验证码）/ qrcode（微信扫码）/ social_github（GitHub OAuth）
+  #         social_wechat_mp（公众号网页授权 H5）/ social_wechat_open（开放平台扫码）
+  # 各环境经 AUTH_LOGIN_METHODS 覆盖（如生产只开 password,sms）；接口 GET /api/v1/auth/methods 查询
+  login:
+    enabled-methods: ${AUTH_LOGIN_METHODS:password,sms,qrcode,social_github}
+
+  # 社交授权回调统一承接（GitHub 等跳转平台回调 /auth/callback/{platform} 后 302 至前端页并携带 platform/socialCode）
+  # 生产环境将 AUTH_CALLBACK_FRONTEND_URL 指向外网前端页地址
+  social:
+    callback-frontend-url: ${AUTH_CALLBACK_FRONTEND_URL:http://localhost:8091/web/vshop/index.html}
+
+  # GitHub OAuth 登录（social_github；PC 网站跳转授权，配合 /social-auth-url 获取授权页地址）
+  # 申请配置步骤（免费）：
+  #   1. 登录 GitHub → 右上角头像 Settings → Developer settings → OAuth Apps → New OAuth App
+  #      （入口 https://github.com/settings/developers）
+  #   2. 填写 Application name / Homepage URL；
+  #      Authorization callback URL 填本服务的回调地址（必须与 GITHUB_REDIRECT_URI 完全一致），
+  #      如 http://localhost:8091/api/v1/auth/callback/social_github（生产换外网域名）
+  #   3. 注册后得到 Client ID；Client secrets 点 Generate a new client secret 生成（只显示一次）
+  #   4. 凭据注入 GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET / GITHUB_REDIRECT_URI（建议放本地 local.yml），
+  #      并把 provider 改为 github 激活真实渠道；保持 mock 时跳转内置模拟授权页
+  #      /web/mock-auth.html（模拟授权走真实回调链路，mock:{openId} 约定联调）
+  github:
+    provider: mock
+    client-id: ${GITHUB_CLIENT_ID:}
+    client-secret: ${GITHUB_CLIENT_SECRET:}
+    # 授权与令牌交换两步共用此回调地址（GitHub OAuth App 单一注册回调约束）
+    redirect-uri: ${GITHUB_REDIRECT_URI:}
+
+  # 微信登录渠道矩阵（每渠道独立开关：mock / wx，未配置回落 Mock 兜底）
+  wechat:
+    # 小程序登录（code2Session，wx.login() 授权码直传）
+    mini-app:
+      provider: mock
+      app-id: ${WECHAT_MINI_APP_ID}
+      app-secret: ${WECHAT_MINI_APP_SECRET}
+    # 开放平台扫码登录（PC 网站应用 snsapi_login，配合 /social-auth-url 获取扫码页地址）
+    open:
+      provider: mock
+      app-id: ${WECHAT_OPEN_APP_ID}
+      app-secret: ${WECHAT_OPEN_APP_SECRET}
+    # 公众号网页授权（H5 snsapi_userinfo，配合 /social-auth-url 获取授权页地址）
+    # 扫码登录：provider=wx 时激活带参二维码能力（/auth/qrcode 取码 + /weixin/portal/receive 扫码确认）
+    mp:
+      provider: mock
+      app-id: ${WECHAT_MP_APP_ID}
+      app-secret: ${WECHAT_MP_APP_SECRET}
+      # 公众号回调验签 Token（测试号/正式号「接口配置信息」中的 Token）
+      token: ${WECHAT_MP_TOKEN}

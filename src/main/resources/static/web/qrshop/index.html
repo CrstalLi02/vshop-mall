@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>扫码购 · 微信扫码登录 + 蓝兔支付</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f4ef;color:#252a22;min-height:100vh}
+  .serif{font-family:"Songti SC","STSong","Noto Serif SC","SimSun",serif}
+  header{background:#fff;border-bottom:1px solid #e7e3d9;padding:16px 32px;display:flex;align-items:center;justify-content:space-between}
+  header h1{font-size:18px}
+  header .back{font-size:13px;color:#6e7264;text-decoration:none}
+  header .back:hover{color:#1e6b4f}
+  .who{font-size:13px;color:#6e7264}
+  main{max-width:1080px;margin:28px auto;padding:0 24px;display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+  .card{background:#fff;border:1px solid #e7e3d9;border-radius:14px;padding:24px}
+  .card h2{font-size:16px;margin-bottom:6px}
+  .card p.sub{font-size:13px;color:#6e7264;margin-bottom:16px;line-height:1.7}
+  /* 扫码区 */
+  .qrbox{width:200px;height:200px;margin:8px auto 14px;display:flex;align-items:center;justify-content:center;background:#fafaf7;border:1px dashed #d8d3c5;border-radius:12px;overflow:hidden}
+  .qrbox img{width:180px;height:180px}
+  .qr-state{text-align:center;font-size:13px;color:#6e7264;min-height:20px}
+  .qr-state.ok{color:#1e6b4f;font-weight:600}
+  .qr-state.err{color:#b03030}
+  .actions{text-align:center;margin-top:10px}
+  .ltabs{display:flex;gap:6px;margin:12px 0 14px;border-bottom:1px solid #e8e4d8;padding-bottom:10px}
+  .ltab{flex:1;background:none;border:none;font-size:13px;color:#6e7264;padding:7px 4px;border-radius:8px;cursor:pointer;transition:all .15s}
+  .ltab:hover{color:#1e6b4f}
+  .ltab.active{background:#1e6b4f;color:#fff;font-weight:600}
+  .linput{width:100%;box-sizing:border-box;border:1px solid #d8d4c8;border-radius:9px;padding:9px 12px;font-size:13px;margin-bottom:8px;background:#fff;color:#33362b}
+  .linput:focus{outline:none;border-color:#1e6b4f}
+  .btn{display:inline-flex;align-items:center;gap:6px;background:#1e6b4f;color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:13px;cursor:pointer;transition:all .15s}
+  .btn:hover{background:#175540}
+  .btn.ghost{background:transparent;color:#252a22;border:1px solid #d8d3c5}
+  .btn.ghost:hover{border-color:#1e6b4f;color:#1e6b4f;background:transparent}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  /* 商品列表 */
+  .goods{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .goods .item{border:1px solid #e7e3d9;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;transition:all .15s}
+  .goods .item:hover{box-shadow:0 6px 18px rgba(70,64,50,.10);transform:translateY(-2px)}
+  .goods .nm{font-size:15px;font-weight:600}
+  .goods .ds{font-size:12px;color:#6e7264;line-height:1.7;flex:1}
+  .goods .row{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+  .goods .price{color:#b03030;font-weight:700;font-size:16px}
+  .goods .price small{font-weight:400;color:#6e7264;font-size:12px;margin-left:6px;text-decoration:line-through}
+  .tip{font-size:12px;color:#8a8d7e;background:#f4f2ea;border-radius:8px;padding:8px 12px;margin-top:14px;line-height:1.7}
+  /* 支付浮层 */
+  .mask{position:fixed;inset:0;background:rgba(30,28,22,.45);display:none;align-items:center;justify-content:center;z-index:50}
+  .mask.show{display:flex}
+  .paycard{background:#fff;border-radius:16px;padding:26px;width:340px;text-align:center}
+  .paycard h3{font-size:16px;margin-bottom:4px}
+  .paycard .amt{font-size:26px;color:#b03030;font-weight:700;margin:6px 0 14px}
+  .payqr{width:200px;height:200px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:#fafaf7;border-radius:12px;overflow:hidden}
+  .payqr img{width:180px;height:180px}
+  .payqr .paid{font-size:30px}
+  .pay-state{font-size:13px;color:#6e7264;min-height:20px;margin-bottom:12px}
+  .pay-state.ok{color:#1e6b4f;font-weight:600}
+  .toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);background:#252a22;color:#fff;font-size:13px;border-radius:9px;padding:10px 18px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:99}
+  .toast.show{opacity:.92}
+  @media (max-width:860px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="serif">📲 扫码购 <span style="font-size:12px;color:#6e7264;font-weight:400">微信扫码登录 · 蓝兔支付收款</span></h1>
+  <div style="display:flex;align-items:center;gap:18px">
+    <span class="who" id="who">未登录</span>
+    <a class="back" href="/">← 返回场景入口</a>
+  </div>
+</header>
+
+<main>
+  <!-- 左：多方式登录（微信扫码 / 账号密码 / 短信 / GitHub，同一账号多身份并存） -->
+  <section class="card">
+    <h2 class="serif">登录</h2>
+    <p class="sub">登录方式由服务端配置动态开启（auth.login.enabled-methods），同一账号支持多身份并存，任一方式均可登录。</p>
+    <div class="ltabs" id="loginTabs"><span style="font-size:12px;color:#a9a596">加载中…</span></div>
+
+    <!-- 微信扫码 -->
+    <div id="tab-qr">
+      <div class="qrbox" id="loginQr"><span style="font-size:12px;color:#a9a596">加载中…</span></div>
+      <div class="qr-state" id="loginState">正在获取二维码…</div>
+      <div class="actions">
+        <button class="btn ghost" id="refreshQrBtn" onclick="loadQr()">刷新二维码</button>
+        <button class="btn ghost" id="logoutBtn" onclick="doLogout()" style="display:none">退出登录</button>
+      </div>
+      <div class="tip">流程：PC 取码 → 手机微信扫码确认 → 事件推送确认 → PC 轮询拿到令牌。<br>首次扫码自动注册账号并绑定微信。</div>
+    </div>
+
+    <!-- 账号密码 -->
+    <div id="tab-pwd" style="display:none">
+      <input class="linput" id="pwdUser" placeholder="用户名">
+      <input class="linput" id="pwdPass" type="password" placeholder="密码">
+      <input class="linput" id="pwdPhone" type="tel" maxlength="11" placeholder="手机号（仅注册时填写，开通短信登录）">
+      <div class="actions" style="margin-top:10px">
+        <button class="btn" onclick="doPasswordLogin(false)">登 录</button>
+        <button class="btn ghost" onclick="doPasswordLogin(true)">注册并登录</button>
+      </div>
+      <div class="tip" style="margin-top:8px">已有账号直接登录；没有账号填好用户名密码点「注册并登录」（昵称默认取用户名），填了手机号即可用短信方式登录。</div>
+    </div>
+
+    <!-- 短信验证码 -->
+    <div id="tab-sms" style="display:none">
+      <input class="linput" id="smsPhone" type="tel" maxlength="11" placeholder="手机号（11 位）">
+      <div class="actions" style="margin-top:8px">
+        <input class="linput" id="smsCode" maxlength="6" placeholder="验证码" style="flex:1;margin:0">
+        <button class="btn ghost" id="sendSmsBtn" onclick="sendSms()">发送验证码</button>
+      </div>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn" onclick="doSmsLogin()">登 录</button>
+      </div>
+      <div class="tip" style="margin-top:8px">验证码 5 分钟有效；mock 渠道验证码打在服务日志里（dev 联调）。<b>手机号需已注册</b>（在「账号密码」页注册时填过手机号）。</div>
+    </div>
+
+    <!-- GitHub -->
+    <div id="tab-gh" style="display:none">
+      <div class="qr-state" id="ghState">点击下方按钮跳转 github.com 授权</div>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn" onclick="githubLogin()">GitHub 授权登录</button>
+      </div>
+      <div class="tip" style="margin-top:8px">授权后自动回跳本页完成登录。GitHub 账号未绑定时：<b>已登录</b>状态会自动绑定到当前账号；未登录请先用其他方式登录再点授权。</div>
+    </div>
+  </section>
+
+  <!-- 右：商品 -->
+  <section class="card">
+    <h2 class="serif">挑选商品</h2>
+    <p class="sub">下单后生成<b>蓝兔支付</b>收款码（聚合微信收款），手机微信扫码付款，支付结果异步确认。</p>
+    <div class="goods" id="goods"><span style="font-size:13px;color:#6e7264">加载中…</span></div>
+  </section>
+</main>
+
+<!-- 支付浮层 -->
+<div class="mask" id="payMask">
+  <div class="paycard">
+    <h3 class="serif">微信扫码付款</h3>
+    <div class="amt" id="payAmt">¥0.00</div>
+    <div class="payqr" id="payQr"><span style="font-size:12px;color:#a9a596">…</span></div>
+    <div class="pay-state" id="payState">等待扫码支付…</div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn" id="checkPayBtn" onclick="checkPaid()">我已支付，查询结果</button>
+      <button class="btn ghost" onclick="closePay()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/web/lib/qrcode.min.js"></script>
+<script>
+const TOKEN_KEY = 'xfg_token', USER_KEY = 'xfg_user';
+let token = localStorage.getItem(TOKEN_KEY) || '';
+let me = null;
+let pollTimer = null, payTimer = null, currentOrderNo = '';
+
+/* ---------- 基础 ---------- */
+function toast(msg, ok){
+  const t = $('toast'); t.textContent = msg;
+  t.style.background = ok === false ? '#8c3a2b' : '#252a22';
+  t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function $(id){ return document.getElementById(id); }
+function yuan(fen){ return (fen/100).toFixed(2); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+async function api(path, opt = {}){
+  const headers = {'Content-Type':'application/json'};
+  if(token) headers['Authorization'] = 'Bearer ' + token;
+  /* body 对象需序列化为 JSON 字符串，否则 fetch 会发送 "[object Object]" 触发 400 */
+  const res = await fetch(path, {...opt, headers, body: opt.body ? JSON.stringify(opt.body) : undefined});
+  const d = await res.json().catch(()=>({code:'ERR', info:'响应解析失败'}));
+  if(d.code !== '0000') throw Object.assign(new Error(d.info || '请求失败'), {code:d.code, data:d.data});
+  return d.data;
+}
+function qrImg(text, box){
+  try{
+    const q = qrcode(0, 'M'); q.addData(text); q.make();
+    $(box).innerHTML = q.createImgTag(4, 8);
+  }catch(e){ $(box).textContent = '二维码生成失败'; }
+}
+
+/* ---------- 扫码登录 ---------- */
+async function loadQr(){
+  stopPoll();
+  $('loginState').className = 'qr-state';
+  $('loginState').textContent = '正在获取二维码…';
+  $('loginQr').innerHTML = '<span style="font-size:12px;color:#a9a596">加载中…</span>';
+  try{
+    const d = await api('/api/v1/auth/qrcode');
+    qrImg(d.qrUrl, 'loginQr');
+    $('loginState').textContent = '请用手机微信扫码并确认';
+    pollLogin(d.ticket);
+  }catch(e){
+    $('loginState').className = 'qr-state err';
+    $('loginState').textContent = '获取二维码失败：' + e.message + '（请确认服务已启动且公众号渠道激活）';
+  }
+}
+function pollLogin(ticket){
+  pollTimer = setInterval(async () => {
+    try{
+      const d = await api('/api/v1/auth/login', {method:'POST', body:{loginType:'qrcode', qrTicket:ticket}});
+      /* code=0000：扫码确认完成，签发令牌 */
+      stopPoll();
+      onLoginSuccess(d);
+    }catch(e){
+      /* 1008 二维码待确认：继续轮询；其余失败（过期/票据无效）：终止并提示刷新 */
+      if(e.code !== '1008'){
+        stopPoll();
+        $('loginState').className = 'qr-state err';
+        $('loginState').textContent = (e.message || '') + '，请刷新二维码';
+      }
+    }
+  }, 2000);
+}
+function stopPoll(){ if(pollTimer){ clearInterval(pollTimer); pollTimer = null; } }
+function onLoginSuccess(d){
+  token = d.accessToken; me = d;
+  localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(USER_KEY, JSON.stringify(d));
+  $('loginState').className = 'qr-state ok';
+  $('loginState').textContent = '✅ 登录成功：' + (d.nickname || d.username || '微信用户');
+  $('loginQr').innerHTML = '<span style="font-size:34px">🎉</span>';
+  renderWho();
+  toast('登录成功，欢迎 ' + (d.nickname || d.username || '微信用户'));
+}
+function renderWho(){
+  const who = $('who');
+  if(token && me){
+    who.textContent = '👤 ' + (me.nickname || me.username || '用户');
+    $('logoutBtn').style.display = '';
+    $('refreshQrBtn').style.display = 'none';
+  }else{
+    who.textContent = '未登录';
+    $('logoutBtn').style.display = 'none';
+    $('refreshQrBtn').style.display = '';
+  }
+}
+function doLogout(){
+  fetch('/api/v1/auth/logout', {method:'POST', headers:{'Authorization':'Bearer ' + token}}).catch(()=>{});
+  token = ''; me = null;
+  localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY);
+  renderWho(); toast('已退出登录');
+  loadQr();
+}
+
+/* ---------- 商品 ---------- */
+async function loadGoods(){
+  try{
+    const list = await api('/api/v1/product/page?page=1&size=24');
+    $('goods').innerHTML = list.length ? list.map(p => `
+      <div class="item">
+        <div class="nm">${esc(p.productName)}</div>
+        <div class="ds">${esc(p.description)}</div>
+        <div class="row">
+          <span class="price" id="price-${p.productId}">—</span>
+          <button class="btn" onclick="buy(${p.productId})">立即购买</button>
+        </div>
+      </div>`).join('') : '<span style="font-size:13px;color:#6e7264">暂无在售商品</span>';
+    /* 价格取自详情首个 SKU */
+    for(const p of list){
+      try{
+        const d = await api('/api/v1/product/detail?id=' + p.productId);
+        const sku = (d.skus || [])[0];
+        if(sku) $('price-' + p.productId).innerHTML = '¥' + yuan(sku.price) + (sku.marketPrice ? `<small>¥${yuan(sku.marketPrice)}</small>` : '');
+      }catch(e){}
+    }
+  }catch(e){
+    $('goods').innerHTML = '<span style="font-size:13px;color:#b03030">商品加载失败：' + esc(e.message) + '</span>';
+  }
+}
+async function buy(productId){
+  if(!token){ toast('请先微信扫码登录', false); return; }
+  try{
+    const d = await api('/api/v1/product/detail?id=' + productId);
+    const skus = d.skus || [];
+    if(!skus.length){ toast('该商品无可售规格', false); return; }
+    const sku = skus[0];   /* 轻量页：直接取首个规格 */
+    const body = {skuId:sku.skuId, count:1, payChannel:'ltzf'};
+    /* EMAIL 文件商品：交付邮件送达地址（支付后自动发送下载链接，§23） */
+    if(d.deliveryType === 'email'){
+      const email = (prompt('该商品支付后将发送至您的邮箱，请输入收件邮箱：') || '').trim();
+      if(!email) return toast('已取消购买（未填写收件邮箱）', false);
+      if(!/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(email)) return toast('邮箱格式不正确', false);
+      body.email = email;
+    }
+    const order = await api('/api/v1/trade/order/create', {method:'POST', body});
+    openPay(order.orderNo, order.payPrice, order.prepayInfo, order.channelCode);
+  }catch(e){ toast('下单失败：' + e.message, false); }
+}
+
+/* ---------- 蓝兔支付 ---------- */
+function openPay(orderNo, payPrice, prepayInfo, channelCode){
+  currentOrderNo = orderNo;
+  $('payAmt').textContent = '¥' + yuan(payPrice);
+  $('payState').className = 'pay-state';
+  $('payState').textContent = '等待扫码支付…';
+  $('checkPayBtn').disabled = false;
+  $('checkPayBtn').style.display = '';
+  if(channelCode === 'mock'){
+    /* 部署渠道未激活蓝兔时支付域安全回落 mock：明示用户，提供模拟支付按钮，不渲染假二维码 */
+    $('payQr').innerHTML = '<span style="font-size:12px;color:#8a8d7e;padding:0 14px;line-height:1.8">⚠️ 蓝兔支付未激活<br>本单为<b>模拟支付</b>（联调兜底）<br>启动服务时设置 PAY_CHANNEL=ltzf<br>即可走真实蓝兔收款</span>';
+    $('payState').textContent = '模拟支付模式';
+    $('checkPayBtn').textContent = '模拟支付（立即成功）';
+    $('checkPayBtn').onclick = doMockPay;
+    $('payMask').classList.add('show');
+    return;
+  }
+  $('checkPayBtn').textContent = '我已支付，查询结果';
+  $('checkPayBtn').onclick = checkPaid;
+  if(prepayInfo) qrImg(prepayInfo, 'payQr');
+  else $('payQr').textContent = '无支付参数';
+  $('payMask').classList.add('show');
+  /* 轮询支付单状态：0 待支付 → 非待支付即终态 */
+  payTimer = setInterval(async () => {
+    try{
+      const c = await api('/api/v1/payment/cashier?orderNo=' + encodeURIComponent(orderNo));
+      if(String(c.status) !== '0'){
+        clearInterval(payTimer); payTimer = null;
+        $('payQr').innerHTML = '<span class="paid">✅</span>';
+        $('payState').className = 'pay-state ok';
+        $('payState').textContent = '支付成功，商品将自动交付';
+        $('checkPayBtn').disabled = true;
+        toast('支付成功 🎉');
+      }
+    }catch(e){}
+  }, 2500);
+}
+async function doMockPay(){
+  if(!currentOrderNo) return;
+  try{
+    await api('/api/v1/trade/order/mock-pay', {method:'POST', body:{mockPayNo:'MOCKPAY-' + currentOrderNo}});
+    if(payTimer){ clearInterval(payTimer); payTimer = null; }
+    $('payQr').innerHTML = '<span class="paid">✅</span>';
+    $('payState').className = 'pay-state ok';
+    $('payState').textContent = '模拟支付成功，商品将自动交付';
+    $('checkPayBtn').disabled = true;
+    toast('模拟支付成功 ✅');
+  }catch(e){ toast(e.message || '模拟支付失败', false); }
+}
+async function checkPaid(){
+  if(!currentOrderNo) return;
+  try{
+    const msg = await api('/api/v1/payment/active-notify/ltzf?orderNo=' + encodeURIComponent(currentOrderNo), {method:'POST'});
+    toast('支付查询：' + msg);
+  }catch(e){ toast('尚未查询到支付结果，完成扫码后请稍候再试', false); }
+}
+function closePay(){
+  if(payTimer){ clearInterval(payTimer); payTimer = null; }
+  $('payMask').classList.remove('show');
+  loadGoods();
+}
+
+/* ---------- 登录方式切换（配置驱动：/auth/methods 开启哪些就展示哪些） ---------- */
+const LOGIN_TABS = {
+  qrcode:       {label:'微信扫码', pane:'qr'},
+  password:     {label:'账号密码', pane:'pwd'},
+  sms:          {label:'短信验证码', pane:'sms'},
+  social_github:{label:'GitHub', pane:'gh'}
+};
+function switchLoginTab(loginType, btn){
+  const pane = (LOGIN_TABS[loginType] || {}).pane;
+  if(!pane) return;
+  document.querySelectorAll('#loginTabs .ltab').forEach(b => b.classList.remove('active'));
+  if(btn){ btn.classList.add('active'); }
+  else{
+    const target = document.querySelector('#loginTabs .ltab[data-method="' + loginType + '"]');
+    if(target) target.classList.add('active');
+  }
+  Object.entries(LOGIN_TABS).forEach(([t, cfg]) => $('tab-' + cfg.pane).style.display = (cfg.pane === pane ? '' : 'none'));
+  /* 离开扫码页停轮询；进入扫码页且未登录时刷新二维码 */
+  if(loginType !== 'qrcode'){ stopPoll(); }
+  else if(!token){ loadQr(); }
+}
+function renderLoginTabs(enabled){
+  const tabs = (enabled || []).filter(t => LOGIN_TABS[t]);
+  $('loginTabs').innerHTML = tabs.map(t =>
+    '<button class="ltab" data-method="' + t + '" onclick="switchLoginTab(\'' + t + '\',this)">' + LOGIN_TABS[t].label + '</button>'
+  ).join('');
+  return tabs;
+}
+/* ---------- 账号密码登录 / 注册 ---------- */
+async function doPasswordLogin(register){
+  const username = $('pwdUser').value.trim(), password = $('pwdPass').value, phone = $('pwdPhone').value.trim();
+  if(!username || !password) return toast('请填写用户名和密码', false);
+  if(phone && !/^1\d{10}$/.test(phone)) return toast('手机号格式不正确', false);
+  try{
+    if(register){
+      await api('/api/v1/auth/register', {method:'POST', body:Object.assign(
+        {username, password, nickname:username},
+        phone ? {phone} : {}
+      )});
+    }
+    const d = await api('/api/v1/auth/login', {method:'POST', body:{loginType:'password', username, password}});
+    onLoginSuccess(d);
+  }catch(e){ toast((register ? '注册/登录' : '登录') + '失败：' + e.message, false); }
+}
+/* ---------- 短信验证码登录 ---------- */
+async function sendSms(){
+  const phone = $('smsPhone').value.trim();
+  if(!/^1\d{10}$/.test(phone)) return toast('请填写 11 位手机号', false);
+  try{
+    await api('/api/v1/auth/sms/send-code', {method:'POST', body:{phone}});
+    toast('验证码已发送', true);
+    const btn = $('sendSmsBtn'); let sec = 60;
+    btn.disabled = true;
+    const timer = setInterval(() => {
+      btn.textContent = sec-- + 's';
+      if(sec < 0){ clearInterval(timer); btn.disabled = false; btn.textContent = '发送验证码'; }
+    }, 1000);
+  }catch(e){ toast('发送失败：' + e.message, false); }
+}
+async function doSmsLogin(){
+  const phone = $('smsPhone').value.trim(), smsCode = $('smsCode').value.trim();
+  if(!/^1\d{10}$/.test(phone)) return toast('请填写 11 位手机号', false);
+  if(!smsCode) return toast('请填写验证码', false);
+  try{
+    const d = await api('/api/v1/auth/login', {method:'POST', body:{loginType:'sms', phone, smsCode}});
+    onLoginSuccess(d);
+  }catch(e){ toast('登录失败：' + e.message, false); }
+}
+/* ---------- GitHub 跳转登录（social_github） ---------- */
+async function githubLogin(){
+  try{
+    $('ghState').className = 'qr-state';
+    $('ghState').textContent = '正在跳转 github.com 授权…';
+    const d = await api('/api/v1/auth/social-auth-url?platform=social_github');
+    location.href = d.authorizeUrl;
+  }catch(e){
+    $('ghState').className = 'qr-state err';
+    $('ghState').textContent = '获取 GitHub 授权地址失败：' + e.message + '（请确认 auth.github.provider=github 已激活）';
+  }
+}
+/* 授权回调落地：/auth/callback/social_github 302 回本页携带 platform/socialCode，自动完成登录；
+   未绑定（1001）且当前已有登录态时自动绑定到本账号后重试（多身份并存） */
+async function finishSocialLogin(){
+  const sp = new URLSearchParams(location.search);
+  const socialCode = sp.get('socialCode');
+  if(!socialCode) return false;
+  const platform = sp.get('platform') || 'social_github';
+  history.replaceState(null, '', location.pathname);
+  switchLoginTab('social_github');
+  $('ghState').className = 'qr-state';
+  $('ghState').textContent = '授权成功，登录中…';
+  const tryLogin = () => api('/api/v1/auth/login', {method:'POST', body:{loginType:platform, socialCode}});
+  try{
+    onLoginSuccess(await tryLogin());
+  }catch(e){
+    if(e.code === '1001' && token){
+      /* 已登录但该社交身份未绑定 → 自动绑定到当前账号 */
+      try{
+        await api('/api/v1/auth/social/bind', {method:'POST', body:{platform, socialCode}});
+        $('ghState').textContent = '已绑定到当前账号，重新登录中…';
+        onLoginSuccess(await tryLogin());
+        toast('GitHub 账号已绑定，多身份登录已开通');
+      }catch(e2){
+        $('ghState').className = 'qr-state err';
+        $('ghState').textContent = '绑定失败：' + e2.message;
+      }
+    }else{
+      $('ghState').className = 'qr-state err';
+      $('ghState').textContent = 'GitHub 登录失败：' + e.message + (e.code === '1001' ? '（该 GitHub 账号未绑定且当前未登录，请先用其他方式登录后再授权）' : '');
+    }
+  }
+  return true;
+}
+
+/* ---------- 启动 ---------- */
+try{ me = JSON.parse(localStorage.getItem(USER_KEY) || 'null'); }catch(e){}
+renderWho();
+(async function initLogin(){
+  /* 登录方式 Tab 动态渲染：服务端配置开启了哪些就展示哪些 */
+  let enabled = [];
+  try{ enabled = await api('/api/v1/auth/methods'); }catch(e){ enabled = ['qrcode']; }
+  const tabs = renderLoginTabs(enabled);
+  const socialCode = new URLSearchParams(location.search).get('socialCode');
+  if(socialCode){ await finishSocialLogin(); return; }
+  /* 默认进入首个可用方式；扫码方式需取码 */
+  const first = tabs.includes('qrcode') ? 'qrcode' : (tabs[0] || 'qrcode');
+  switchLoginTab(first);
+})();
+loadGoods();
+</script>
+</body>
+</html>

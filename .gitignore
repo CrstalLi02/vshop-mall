@@ -1,0 +1,25 @@
+target/
+*.class
+*.log
+logs/
+
+# local overrides (credentials never go to git)
+config/local.yml
+src/main/resources/local.yml
+.local-config
+.env
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+
+### Eclipse / VS Code ###
+.classpath
+.project
+.settings/
+.vscode/
+
+### macOS ###
+.DS_Store

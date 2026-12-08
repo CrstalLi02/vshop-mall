@@ -1,0 +1,18 @@
+spring:
+  config:
+    name: vshop-mall
+    # 场景配置拆分：按业务拆文件，环境差异（dev/prod/test）在各 application-{profile}.yml 覆盖
+    import:
+      - classpath:config/datasource.yml
+      - classpath:config/redis.yml
+      - classpath:config/framework.yml
+      - classpath:config/agent.yml
+      - classpath:config/auth.yml
+      - classpath:config/payment.yml
+      - classpath:config/mail.yml
+      - classpath:config/mq.yml
+      - classpath:config/taskjob.yml
+      - classpath:config/sale.yml
+  profiles:
+    # 默认激活 dev；部署时通过 --spring.profiles.active=prod 或环境变量 SPRING_PROFILES_ACTIVE 切换
+    active: dev

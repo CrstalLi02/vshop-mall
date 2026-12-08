@@ -1,0 +1,30 @@
+# ============================================================
+# Agent 场景配置：Agent Loop / 护栏 / 历史压缩 / 工具场景
+# ============================================================
+
+agent:
+  # Agent Loop 步数熔断
+  loop:
+    max-rounds: 10
+  # 护栏配置
+  guard:
+    max-input-length: 2000
+    sensitive-words: root,rm -rf,drop database
+  # 历史压缩：mode = sliding(滑动窗口) / summary(模型摘要)
+  compact:
+    mode: sliding
+    window-size: 16
+  # 上下文历史窗口
+  history:
+    window-size: 16
+  # 工具场景化：场景 → 开放工具清单（yml 驱动，新增工具 = 新增工具类 + 此处一行）
+  # 请求未指定 scenario 时使用 default-scenario；工具箱按本清单过滤开放能力并逐次复核
+  tools:
+    default-scenario: customer_service
+    scenarios:
+      coding:
+        desc: 开发者编码助手（宿主机文件/命令类工具）
+        tools: [fs_read, fs_write, fs_edit, fs_glob, fs_grep, run_command, web_fetch, calculator, get_time, get_weather]
+      customer_service:
+        desc: 电商智能客服（业务只读查询，按登录用户归属过滤）
+        tools: [query_order, query_delivery, query_payment, query_aftersale, query_my_coupons, query_available_coupons, query_product, calculator, get_time]

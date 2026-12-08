@@ -1,0 +1,126 @@
+# ============================================================
+# dev 环境值：本地数据库 / Redis / 认证渠道凭据
+# 场景通用配置见 config/datasource.yml、config/redis.yml、config/auth.yml
+# 此处键即为 config 场景文件中 ${...} 占位符的取值来源
+# ============================================================
+
+# 本地私密凭据（git 忽略，不提交）：随 classpath 加载 src/main/resources/local.yml（不依赖启动目录）
+# 参考 config/local.yml.example 复制一份；文件不存在时忽略，不影响启动
+# 覆盖 MAIL_* / GITHUB_CLIENT_* / TRADE_MAIL_CLIENT 等敏感键
+# 在 profile 文件中声明导入，保证其优先级高于本文件的占位默认值
+# 部署打包后如需免重打包换凭据，仍可在启动目录放 ./config/local.yml（后声明优先，覆盖 classpath 版本）
+spring:
+  config:
+    import:
+      - optional:classpath:local.yml
+      - optional:file:./config/local.yml
+      - optional:file:./config/local.yml
+
+DB_USERNAME: root
+DB_PASSWORD: 12345678
+DB_URL: jdbc:mysql://127.0.0.1:3306/vshop_mall?useUnicode=true&characterEncoding=utf8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&serverTimezone=UTC&useSSL=true
+
+REDIS_HOST: 127.0.0.1
+REDIS_PORT: 6379
+REDIS_PASSWORD:
+
+# RabbitMQ（本地默认关闭：支付回调同步兜底发货 + 定时任务补偿；有 MQ 环境改 true）
+RABBITMQ_ENABLED: false
+RABBITMQ_HOST: 127.0.0.1
+RABBITMQ_PORT: 5672
+RABBITMQ_USERNAME: guest
+RABBITMQ_PASSWORD: guest
+
+# JWT 密钥（仅本地开发用，生产必须环境变量注入）
+AUTH_JWT_SECRET: dev-only-secret-change-me
+
+# 阿里云短信凭据（dev 渠道为 Mock 不需要真实值；切 aliyun 时填入或环境变量覆盖）
+ALIYUN_SMS_ACCESS_KEY_ID: 
+ALIYUN_SMS_SIGN_NAME:
+ALIYUN_SMS_TEMPLATE_CODE:
+
+# 微信渠道凭据（dev 渠道为 Mock 不需要真实值；切 wx 时填入或环境变量覆盖）
+WECHAT_MINI_APP_ID: 
+WECHAT_OPEN_APP_ID: 
+# 微信公众号测试号凭据（公众号测试平台 https://mp.weixin.qq.com/debug/cgi-bin/sandboxinfo 获取）
+WECHAT_MP_APP_ID: 
+WECHAT_MP_APP_SECRET: 
+# 测试号「接口配置信息」Token；URL 填内网穿透地址 http://{natapp域名}/api/v1/weixin/portal/receive
+WECHAT_MP_TOKEN: 
+
+# GitHub OAuth 登录（Client Secret 在本地 local.yml；natapp 内网穿透回调域名须加入 GitHub OAuth App 的
+# Authorization callback URL 白名单；natapp 重启域名变化时需同步更新 GitHub 应用回调地址与本项）
+GITHUB_CLIENT_ID: 
+# GitHub OAuth App 的 Authorization callback URL 须与此完全一致（GitHub 允许 localhost 回调）
+GITHUB_REDIRECT_URI: http://localhost:8091/api/v1/auth/callback/social_github
+
+# 日志
+logging:
+  level:
+    root: info
+  config: classpath:logback-spring.xml
+
+# 收银渠道：dev 已启用真实蓝兔支付（ltzf 模型微信扫码收款）
+# 切回 mock 联调：PAY_CHANNEL=mock；切支付宝沙箱：PAY_CHANNEL=alipay
+# 蓝兔回调需外网可达（PAY_LTZF_NOTIFY_URL）；本地联调回调不可达时由收银台主动查单闭环（每 5 秒轮询渠道交易状态）
+PAY_CHANNEL: ltzf
+
+# 支付宝沙箱环境凭据（公开测试材料，来源 group-buy-market s-pay-mall；获取地址 https://open.alipay.com/develop/sandbox/app）
+# 沙箱钱包支付后回调不可达（内网），用主动查询接口驱动闭环：POST /api/v1/payment/active-notify/alipay?orderNo=Txxx
+PAY_ALIPAY_APP_ID: 
+PAY_ALIPAY_PRIVATE_KEY: 
+PAY_ALIPAY_PUBLIC_KEY: 
+PAY_ALIPAY_GATEWAY_URL: https://openapi-sandbox.dl.alipaydev.com/gateway.do
+PAY_ALIPAY_NOTIFY_URL:
+
+# 微信支付 V3 凭据（PAY_CHANNEL=wechat 时必填；dev 默认 mock 留空，环境变量覆盖）
+PAY_WECHAT_MCH_ID:
+PAY_WECHAT_MCH_SERIAL_NO:
+PAY_WECHAT_PRIVATE_KEY:
+PAY_WECHAT_API_V3_KEY:
+PAY_WECHAT_APP_ID:
+PAY_WECHAT_NOTIFY_URL:
+
+# 蓝兔支付凭据（PAY_CHANNEL=ltzf 时必填；dev 默认 mock 留空，环境变量覆盖）
+# 商户号/商户密钥申请地址 https://www.ltzf.cn/?invite=sawsid
+# 凭据来源：ltzf-sdk-java/src/test/java/cn/bugstack/ltzf/test/AppPayServiceTest.java 示例参数
+PAY_LTZF_APP_ID: 
+PAY_LTZF_MCH_ID: 
+PAY_LTZF_PARTNER_KEY: 
+# 蓝兔 notify_url 必填且域名必须在蓝兔商户后台「回调白名单」内（gaga.plus 为该商户已配置白名单域，
+# 来源 ltzf-sdk-java H5PayServiceTest）。本地联调回调送达失败不影响支付，闭环由收银台每 5 秒主动查单驱动；
+# 生产替换为自有公网域名（须先加入蓝兔白名单），即可实时回调闭环
+PAY_LTZF_NOTIFY_URL: https://your-domain.natapp1.cc/api
+PAY_LTZF_REFUND_NOTIFY_URL: https://your-domain.natapp1.cc/api
+
+# 物流轨迹网关（dev 默认 mock 模拟轨迹；TRADE_EXPRESS_CLIENT=kd_niao 可切快递鸟真实查询）
+# 快递鸟凭据：注册 https://www.kdniao.com 免费获取，环境变量注入
+TRADE_EXPRESS_CLIENT: mock
+TRADE_KDNIAO_EBUSINESS_ID:
+TRADE_KDNIAO_API_KEY:
+
+# 邮件网关（dev 默认 mock 模拟留痕；真实凭据放本地不提交文件 src/main/resources/local.yml：
+# 内容示例见 config/local.yml.example（local.yml 已被 .gitignore 忽略），配置后自动切换 smtp 真实发送）
+# QQ 邮箱：MAIL_PASSWORD 填授权码（网页版 设置-账号-开启 IMAP/SMTP 服务后生成，不是 QQ 密码）；
+# MAIL_USERNAME 与 MAIL_FROM 必须相同（服务商强制校验发件人）
+TRADE_MAIL_CLIENT: mock
+MAIL_HOST: smtp.qq.com
+MAIL_PORT: 465
+MAIL_USERNAME:
+MAIL_PASSWORD:
+MAIL_FROM:
+
+# dev 渠道策略：不覆盖 provider，保持 config/auth.yml 默认 Mock
+# （验证码落日志、社交 mock:{openId} 约定，便于本地联调）
+# 公众号渠道例外：扫码登录联调需要真实公众号能力（带参二维码 + 扫码事件推送）
+auth:
+  wechat:
+    mp:
+      provider: wx
+
+# 销售范围覆盖（config/sale.yml 默认值）：本平台 vshop 只售卖电子书（EMAIL 交付）
+trade:
+  sale:
+    channel: vshop
+    scene: mall
+    allowed-delivery-types: email

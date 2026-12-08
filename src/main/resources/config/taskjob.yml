@@ -1,0 +1,23 @@
+# ============================================================
+# 场景配置：动态任务调度（xfg-wrench-starter-task-job）
+# 任务由 job/TradeTaskJob 声明（业务编排收口在 flow 层 TradeTaskFlowService）：
+# cron 在此统一管理；环境差异值如需覆盖，在 application-{profile}.yml 同名键覆盖
+# ============================================================
+
+xfg:
+  wrench:
+    task:
+      job:
+        enabled: true
+        pool-size: 4
+        thread-name-prefix: sdd-task-job-
+        refresh-interval: 60000
+
+trade:
+  job:
+    # 超时未支付订单自动关单（复用取消订单链路：Redis + DB 库存回补）
+    order-timeout-cancel-cron: "0 */5 * * * ?"
+    # 超时判定（分钟）：创建后超时未支付即关单
+    order-timeout-minutes: 30
+    # 已支付未发货订单补偿发货（MQ 丢失/发货异常的最终一致性兜底）
+    delivery-compensate-cron: "0 */2 * * * ?"

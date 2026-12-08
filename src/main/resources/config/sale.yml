@@ -1,0 +1,14 @@
+# ============================================================
+# 销售范围（一二级渠道值体系）—— 多平台共用交易中台，渠道值互不干扰
+# 一级渠道 channel：对接平台/站点唯一标识（每个对接系统分配一个值，如 vshop/qrshop），
+#   商品按渠道归属落库（product.sale_channel），前台列表与下单断言只认本渠道。
+# 二级场景 scene：同一平台内的业务场景（本期预留，不下发到库表；需扩展时用 channel:scene 组合值）。
+# allowed-delivery-types：本平台允许售卖的交付类型白名单（逗号分隔 DeliveryTypeEnumVO.code，
+#   如 email；空 = 不限制全部类型）。生效点：售卖侧商品列表过滤 + 下单断言（2120）兜底。
+# 环境差异在 application-{profile}.yml 覆盖（本平台测试环境只卖电子书：channel=vshop, types=email）
+# ============================================================
+trade:
+  sale:
+    channel: default
+    scene: default
+    allowed-delivery-types: ""

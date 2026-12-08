@@ -1,0 +1,28 @@
+# ============================================================
+# 场景配置：RabbitMQ（支付成功事件异步触发发货）
+# 连接值（host/port/username/password）与启用开关 RABBITMQ_ENABLED
+# 在 application-dev/prod/test.yml 提供
+# enabled=false：EventPublisher 不装配、监听不启动，支付回调同步兜底发货
+# ============================================================
+
+spring:
+  rabbitmq:
+    host: ${RABBITMQ_HOST:127.0.0.1}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        acknowledge-mode: auto
+        concurrency: 2
+        # 未启用 MQ 时不启动监听容器（同步兜底 + 定时任务补偿保证一致性）
+        auto-startup: ${RABBITMQ_ENABLED:false}
+
+trade:
+  mq:
+    # MQ 异步编排总开关（发送侧 EventPublisher 装配条件）
+    enabled: ${RABBITMQ_ENABLED:false}
+    exchange: trade.exchange
+    topic-pay-success:
+      queue: trade.pay.success.queue
+      routing-key: trade.pay.success

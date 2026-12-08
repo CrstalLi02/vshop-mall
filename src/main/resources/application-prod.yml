@@ -1,0 +1,105 @@
+# ============================================================
+# prod 环境值：生产数据库 / Redis / 认证渠道凭据 / 渠道强制真实化
+# 场景通用配置见 config/datasource.yml、config/redis.yml、config/auth.yml
+# 此处键即为 config 场景文件中 ${...} 占位符的取值来源；
+# 部署时可用同名环境变量覆盖（环境变量优先级高于本文件）
+# ============================================================
+
+# 本地私密凭据（git 忽略，不提交）：随 classpath 加载 src/main/resources/local.yml（不依赖启动目录）
+# 参考 config/local.yml.example 复制一份；文件不存在时忽略，不影响启动
+# 部署打包后如需免重打包换凭据，仍可在启动目录放 ./config/local.yml（后声明优先，覆盖 classpath 版本）
+spring:
+  config:
+    import:
+      - optional:classpath:local.yml
+      - optional:file:./config/local.yml
+
+DB_USERNAME: root
+DB_PASSWORD: 12345678
+DB_URL: jdbc:mysql://127.0.0.1:3306/vshop_mall?useUnicode=true&characterEncoding=utf8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&serverTimezone=UTC&useSSL=true
+
+REDIS_HOST: 127.0.0.1
+REDIS_PORT: 6379
+REDIS_PASSWORD:
+
+# RabbitMQ（生产启用 MQ 异步发货编排）
+RABBITMQ_ENABLED: true
+RABBITMQ_HOST: 127.0.0.1
+RABBITMQ_PORT: 5672
+RABBITMQ_USERNAME: guest
+RABBITMQ_PASSWORD: guest
+
+# JWT 密钥：上线前必须通过环境变量 AUTH_JWT_SECRET 注入真实密钥；
+# 此处留空时 TokenService 空密钥防护会拒绝启动，避免以空密钥签发令牌
+AUTH_JWT_SECRET:
+
+# 阿里云短信凭据（上线前填入真实值或通过环境变量覆盖）
+ALIYUN_SMS_ACCESS_KEY_ID: 
+ALIYUN_SMS_SIGN_NAME:
+ALIYUN_SMS_TEMPLATE_CODE:
+
+# GitHub OAuth 登录（上线前填入真实值或环境变量覆盖；申请入口 https://github.com/settings/developers，
+# Authorization callback URL 须与 GITHUB_REDIRECT_URI 完全一致；渠道开关 auth.github.provider 在 local.yml/环境变量覆盖为 github）
+GITHUB_CLIENT_ID: 
+GITHUB_REDIRECT_URI:
+
+# 微信渠道凭据（上线前填入真实值或通过环境变量覆盖）
+WECHAT_MINI_APP_ID: 
+WECHAT_OPEN_APP_ID: 
+WECHAT_MP_APP_ID: 
+
+# 日志
+logging:
+  level:
+    root: info
+  config: classpath:logback-spring.xml
+
+# 收银渠道（mock=联调兜底 / alipay / wechat / ltzf；真实渠道需配套注入下方凭据）
+PAY_CHANNEL: mock
+
+# 支付宝开放平台凭据（PAY_CHANNEL=alipay 时必填，上线前环境变量注入）
+PAY_ALIPAY_APP_ID: 
+PAY_ALIPAY_PUBLIC_KEY: 
+PAY_ALIPAY_NOTIFY_URL:
+
+# 微信支付 V3 凭据（PAY_CHANNEL=wechat 时必填，上线前环境变量注入）
+PAY_WECHAT_MCH_ID:
+PAY_WECHAT_MCH_SERIAL_NO:
+PAY_WECHAT_PRIVATE_KEY:
+PAY_WECHAT_API_V3_KEY:
+PAY_WECHAT_APP_ID:
+PAY_WECHAT_NOTIFY_URL:
+
+# 蓝兔支付凭据（PAY_CHANNEL=ltzf 时必填，上线前环境变量注入）
+# 商户号/商户密钥申请地址 https://www.ltzf.cn/?invite=sawsid
+PAY_LTZF_APP_ID: 
+PAY_LTZF_PARTNER_KEY: 
+PAY_LTZF_REFUND_NOTIFY_URL:
+
+# 物流轨迹网关（prod 默认 mock；生产切快递鸟真实查询：TRADE_EXPRESS_CLIENT=kd_niao
+# 并注入 TRADE_KDNIAO_EBUSINESS_ID / TRADE_KDNIAO_API_KEY，注册 https://www.kdniao.com）
+TRADE_EXPRESS_CLIENT: mock
+TRADE_KDNIAO_EBUSINESS_ID:
+TRADE_KDNIAO_API_KEY:
+
+# 邮件网关（生产必须真实发送：TRADE_MAIL_CLIENT=smtp，凭据上线前填入真实值或环境变量覆盖）
+# QQ 邮箱：MAIL_PASSWORD 填授权码（网页版 设置-账号-开启 IMAP/SMTP 服务后生成，不是 QQ 密码）；
+# MAIL_USERNAME 与 MAIL_FROM 必须相同（服务商强制校验发件人）
+TRADE_MAIL_CLIENT: mock
+MAIL_HOST: smtp.qq.com
+MAIL_PORT: 465
+MAIL_USERNAME:
+MAIL_PASSWORD:
+MAIL_FROM:
+
+# 渠道真实化：按实际接入情况保留，未启用的渠道删掉 provider 覆盖即可回落 Mock
+auth:
+  sms:
+    provider: aliyun
+  wechat:
+    mini-app:
+      provider: wx
+    open:
+      provider: wx
+    mp:
+      provider: wx

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.crystal.vshop.mapper.ProductSkuMapper">
+
+    <resultMap id="dataMap" type="com.crystal.vshop.entity.ProductSkuPO">
+        <id column="id" property="id"/>
+        <result column="product_id" property="productId"/>
+        <result column="sku_name" property="skuName"/>
+        <result column="price" property="price"/>
+        <result column="market_price" property="marketPrice"/>
+        <result column="stock" property="stock"/>
+        <result column="sales" property="sales"/>
+        <result column="delivery_type" property="deliveryType"/>
+        <result column="ext_json" property="extJson"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="allColumns">
+        id, product_id, sku_name, price, market_price, stock, sales, delivery_type, ext_json,
+        create_time, update_time
+    </sql>
+
+    <select id="queryById" parameterType="java.lang.Long" resultMap="dataMap">
+        SELECT <include refid="allColumns"/>
+        FROM product_sku
+        WHERE id = #{skuId}
+    </select>
+
+    <select id="queryByProductId" parameterType="java.lang.Long" resultMap="dataMap">
+        SELECT <include refid="allColumns"/>
+        FROM product_sku
+        WHERE product_id = #{productId}
+    </select>
+
+    <update id="deductStock">
+        UPDATE product_sku
+        SET stock = stock - #{count}, sales = sales + #{count}
+        WHERE id = #{skuId} AND stock >= #{count}
+    </update>
+
+    <update id="restoreStock">
+        UPDATE product_sku
+        SET stock = stock + #{count}
+        WHERE id = #{skuId}
+    </update>
+
+    <select id="countByExtFileNo" resultType="long">
+        SELECT COUNT(*)
+        FROM product_sku
+        WHERE ext_json LIKE CONCAT('%"fileNo":"', #{fileNo}, '"%')
+    </select>
+
+</mapper>

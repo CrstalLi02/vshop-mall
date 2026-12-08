@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.crystal.vshop.mapper.TradeDeliveryMapper">
+
+    <resultMap id="dataMap" type="com.crystal.vshop.entity.TradeDeliveryPO">
+        <id column="id" property="id"/>
+        <result column="order_id" property="orderId"/>
+        <result column="delivery_type" property="deliveryType"/>
+        <result column="delivery_content" property="deliveryContent"/>
+        <result column="status" property="status"/>
+        <result column="deliver_time" property="deliverTime"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="queryByOrderId" parameterType="java.lang.Long" resultMap="dataMap">
+        SELECT id, order_id, delivery_type, delivery_content, status, deliver_time, create_time
+        FROM trade_delivery
+        WHERE order_id = #{orderId}
+        ORDER BY id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.crystal.vshop.entity.TradeDeliveryPO"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO trade_delivery (order_id, delivery_type, delivery_content, status, deliver_time)
+        VALUES (#{orderId}, #{deliveryType}, #{deliveryContent}, #{status}, #{deliverTime})
+    </insert>
+
+</mapper>

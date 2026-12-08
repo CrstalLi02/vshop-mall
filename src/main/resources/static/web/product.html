@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商品详情 · VShop 商城</title>
+<meta property="og:type" content="product">
+<meta property="og:title" id="ogTitle" content="VShop 商城 · 虚拟商品自动交付">
+<meta property="og:description" id="ogDesc" content="下单即交付 · 好物即刻拥有">
+<style>
+/* ================= Design Tokens · 墨绿 × 暖纸（与商城首页一致） ================= */
+:root{
+  --bg:#f6f4ef;          /* 暖纸底 */
+  --card:#ffffff;
+  --line:#e7e3d9;        /* 暖色发丝线 */
+  --line-soft:#efece4;
+  --text:#252a22;        /* 墨色 */
+  --text-2:#6e7264;
+  --text-3:#a0a294;
+  --accent:#1e6b4f;      /* 松绿 */
+  --accent-weak:#e8f1ea;
+  --accent-dark:#155440;
+  --success:#2c8a5c; --success-weak:#e8f3ec;
+  --warn:#b3731c;   --warn-weak:#faf1e0;
+  --danger:#c2452d; --danger-weak:#fbeae5;   /* 朱砂 */
+  --shadow-sm:0 1px 2px rgba(70,64,50,.06);
+  --shadow-md:0 6px 18px rgba(70,64,50,.10);
+  --shadow-lg:0 18px 48px rgba(50,45,34,.18);
+  --r-sm:8px; --r-md:12px; --r-lg:16px;
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;
+  --serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font-family:var(--font);cursor:pointer}
+a{color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;padding:10px 16px;color:var(--text-3);font-weight:600;font-size:12px;background:#faf8f3;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+td{padding:11px 16px;border-bottom:1px solid var(--line-soft)}
+tbody tr:hover{background:#faf8f2}
+tbody tr:last-child td{border-bottom:none}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* ================= Topbar ================= */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);height:60px;display:flex;align-items:center;padding:0 28px;gap:14px}
+.logo{display:flex;align-items:center;gap:11px;cursor:pointer}
+.logo .mark{width:36px;height:36px;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;font-family:var(--serif);box-shadow:0 2px 6px rgba(30,107,79,.28)}
+.logo h1{font-size:16px;font-weight:700}
+.logo small{display:block;font-size:10.5px;color:var(--text-3);font-weight:400}
+.crumb{font-size:13px;color:var(--text-2);display:flex;align-items:center;gap:6px;margin-left:6px}
+.crumb a:hover{color:var(--accent-dark)}
+.crumb .sep{color:var(--text-3)}
+.crumb .cur{color:var(--text);font-weight:600;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .grow{flex:1}
+
+/* ================= Buttons / Chips ================= */
+.btn{display:inline-flex;align-items:center;gap:7px;border:none;border-radius:9px;padding:9px 16px;font-size:13.5px;font-weight:500;cursor:pointer;background:var(--accent);color:#fff;transition:all .12s;white-space:nowrap}
+.btn:hover{background:var(--accent-dark)}
+.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.btn.ghost:hover{background:#faf8f2}
+.btn.sm{padding:6px 12px;font-size:12.5px;border-radius:8px}
+.btn.lg{padding:12px 26px;font-size:14.5px;font-weight:600;border-radius:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{display:inline-block;padding:2px 9px;border-radius:6px;font-size:11.5px;font-weight:500;background:var(--line-soft);color:var(--text-2)}
+.chip.ok{background:var(--success-weak);color:var(--success)}
+.chip.off{background:var(--danger-weak);color:var(--danger)}
+.strike{color:var(--text-3);text-decoration:line-through;font-size:12px;margin-left:5px}
+.price{color:var(--danger);font-weight:700;font-variant-numeric:tabular-nums}
+.hint{font-size:12px;color:var(--text-3);line-height:1.8}
+
+/* ================= Detail Hero ================= */
+.wrap{max-width:1000px;margin:0 auto;padding:26px 22px 64px}
+.pd{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);display:grid;grid-template-columns:300px 1fr;overflow:hidden}
+.pd-cover{position:relative;display:flex;align-items:center;justify-content:center;min-height:300px}
+.pd-cover .glyph{font-size:96px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.18))}
+.pd-cover .d-chip{position:absolute;left:16px;top:16px;font-size:11.5px;font-weight:600;background:rgba(255,255,255,.92);color:var(--text-2);padding:4px 12px;border-radius:14px}
+.pd-cover .on-chip{position:absolute;right:16px;top:16px;font-size:11.5px;font-weight:600;background:rgba(255,255,255,.92);color:var(--accent);padding:4px 12px;border-radius:14px}
+.cv-green{background:linear-gradient(135deg,#3e7d5e,#63a17f)}
+.cv-sand{background:linear-gradient(135deg,#c99a52,#dfa96b)}
+.cv-clay{background:linear-gradient(135deg,#b96a4e,#cf8563)}
+.cv-slate{background:linear-gradient(135deg,#5a7184,#7e95a6)}
+.pd-info{padding:28px 32px;display:flex;flex-direction:column}
+.pd-info h2{font-size:22px;font-weight:700;font-family:var(--serif);letter-spacing:.5px;margin-bottom:8px}
+.pd-info .desc{font-size:13.5px;color:var(--text-2);line-height:1.9;margin-bottom:16px}
+.pd-meta{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.pd-price-row{display:flex;align-items:baseline;gap:12px;background:var(--danger-weak);border-radius:var(--r-md);padding:14px 18px;margin-bottom:18px}
+.pd-price-row .big{font-size:30px;font-weight:800;color:var(--danger);font-variant-numeric:tabular-nums}
+.pd-price-row .big small{font-size:15px;font-weight:700}
+.pd-price-row .rng{font-size:13px;color:var(--text-2)}
+.pd-price-row .sales{margin-left:auto;font-size:12px;color:var(--text-3)}
+.pd-actions{display:flex;gap:10px;margin-top:auto;align-items:center;flex-wrap:wrap}
+.share-tip{font-size:11.5px;color:var(--text-3)}
+
+/* ================= SKU ================= */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);margin-top:18px;overflow:hidden}
+.panel-head{display:flex;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--line-soft)}
+.panel-head h3{font-size:15px;font-weight:600}
+.panel-head .sub{font-size:12px;color:var(--text-3)}
+.panel-body{padding:0}
+.table-wrap{overflow-x:auto}
+
+/* ================= 状态/提示 ================= */
+.state{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);padding:56px 24px;text-align:center;margin-top:26px}
+.state .glyph{font-size:52px;margin-bottom:14px}
+.state h3{font-size:16px;margin-bottom:8px}
+.state p{font-size:13px;color:var(--text-3);margin-bottom:18px;line-height:1.8}
+.loading{margin:80px auto;text-align:center;color:var(--text-3);font-size:13px}
+.loading .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);margin:0 3px;animation:bounce 1s infinite}
+.loading .dot:nth-child(2){animation-delay:.15s}
+.loading .dot:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-6px);opacity:1}}
+.preview-bar{position:sticky;top:60px;z-index:99;background:var(--warn-weak);color:var(--warn);border-bottom:1px solid #eedcbe;font-size:12.5px;text-align:center;padding:8px 16px;line-height:1.6}
+.preview-bar a{color:var(--accent);font-weight:600;text-decoration:none;border-bottom:1px dashed currentColor}
+.toast{position:fixed;top:18px;left:50%;transform:translate(-50%,-8px);background:#2b2820;color:#f3efe6;padding:11px 18px;border-radius:11px;font-size:13.5px;z-index:300;display:flex;align-items:center;gap:9px;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:all .2s;max-width:70vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast .t-dot{width:8px;height:8px;border-radius:50%;background:#5cb984;flex-shrink:0}
+.toast.err .t-dot{background:#e07a5f}
+
+/* ================= Footer ================= */
+.foot{margin-top:34px;text-align:center;font-size:12px;color:var(--text-3);line-height:2}
+
+@media (max-width:680px){
+  .pd{grid-template-columns:1fr}
+  .pd-cover{min-height:180px}
+  .pd-cover .glyph{font-size:64px}
+  .pd-info{padding:22px 20px}
+  .pd-price-row .big{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo" onclick="location.href='index.html'">
+    <div class="mark">X</div>
+    <h1>VShop 商城<small>虚拟商品 · 自动交付</small></h1>
+  </div>
+  <div class="crumb">
+    <a href="index.html">商城首页</a><span class="sep">/</span><span class="cur" id="crumbName">商品详情</span>
+  </div>
+  <div class="grow"></div>
+  <button class="btn ghost sm" onclick="shareLink()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+    复制分享链接
+  </button>
+  <button class="btn sm" onclick="location.href='index.html'">去逛商城</button>
+</header>
+
+<div id="previewBarSlot"></div>
+
+<main class="wrap">
+  <div class="loading" id="pdLoading">正在加载商品 <span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+
+  <div class="state" id="pdError" style="display:none">
+    <div class="glyph">🌫️</div>
+    <h3>商品不存在或已下架</h3>
+    <p id="pdErrSub">链接可能已失效，去商城首页看看其他好物吧</p>
+    <a class="btn" href="index.html">返回商城首页</a>
+  </div>
+
+  <div id="pdMain" style="display:none">
+    <section class="pd">
+      <div class="pd-cover" id="pdCover">
+        <span class="glyph" id="pdGlyph">📦</span>
+        <span class="d-chip" id="pdDChip">虚拟商品</span>
+        <span class="on-chip" id="pdOnChip">在售</span>
+      </div>
+      <div class="pd-info">
+        <h2 id="pdName">–</h2>
+        <div class="desc" id="pdDesc">–</div>
+        <div class="pd-meta" id="pdMeta"></div>
+        <div class="pd-price-row">
+          <span class="big"><small>¥</small><span id="pdPrice">–</span></span>
+          <span class="rng" id="pdPriceRng"></span>
+          <span class="strike" id="pdMarket"></span>
+          <span class="sales" id="pdSales"></span>
+        </div>
+        <div class="pd-actions">
+          <button class="btn lg" id="pdBuyAll" onclick="buyFirst()">立即购买</button>
+          <button class="btn ghost lg" onclick="shareLink()">分享给朋友</button>
+          <span class="share-tip" id="shareTip">复制本页链接发给好友，直达此商品</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>商品规格</h3>
+        <span class="sub">选择规格后下单，支付成功自动交付</span>
+      </div>
+      <div class="panel-body table-wrap">
+        <table>
+          <thead><tr><th>SKU</th><th class="num">价格</th><th class="num">库存</th><th class="num">销量</th><th></th></tr></thead>
+          <tbody id="skuRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h3>服务保障</h3></div>
+      <div class="panel-body" style="padding:16px 20px;display:flex;gap:26px;flex-wrap:wrap;font-size:12.5px;color:var(--text-2)">
+        <span>⚡ 支付成功自动发货 · 秒级到账</span>
+        <span>🛡️ 支付宝 / 微信官方渠道 · 渠道验签</span>
+        <span>🎁 支持优惠券自动抵扣</span>
+        <span>🤖 AI 客服 7×24 查单答疑</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="foot">
+    VShop 商城 · SDD 交易中台驱动 —— 兑换码秒级出码、虚拟权益自动开通、API 渠道外部交付<br>
+    全链路交易闭环 · 支持支付宝 / 微信真实支付
+  </div>
+</main>
+
+<div class="toast" id="toast"><span class="t-dot"></span><span id="toastMsg"></span></div>
+
+<script>
+/* ============================================================
+ * 商品详情页（可分享独立页）：web/product.html?id=<productId>
+ * 数据源与商城首页一致：GET /api/v1/product/detail?id=
+ * 「立即购买」→ 回跳商城 index.html?buy=<pid>&sku=<sid>
+ *   由商城自动弹出结算台（复用登录 / 优惠券 / 地址 / 支付全流程）
+ * ============================================================ */
+const API = '';
+const $ = id => document.getElementById(id);
+
+const DELIVERY_MAP = {virtual_code:'虚拟兑换码', virtual_rights:'虚拟权益', channel_api:'API 渠道交付', express:'实物物流'};
+const DELIVERY_COVER = {virtual_code:['cv-green','🎟️'], virtual_rights:['cv-sand','💎'], channel_api:['cv-clay','🔌'], express:['cv-slate','📦']};
+
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fen = v => ((v||0)/100).toFixed(2);
+
+const APP_ORIGIN = 'http://localhost:8091';
+function isPreviewEnv(){
+  if(location.protocol === 'file:') return true;
+  const h = location.hostname;
+  if(h === 'localhost' || h === '127.0.0.1'){
+    return location.port !== '' && location.port !== '8091';
+  }
+  return false;
+}
+
+let pid = null, product = null;
+
+/* 商品 ID 两种入口：短链 /item/<id>（JD 风格，分享首选）与 /web/product.html?id=<id> */
+const PATH_ID = (location.pathname.match(/\/item\/(\d+)/) || [])[1];
+
+function toast(msg, ok=true){
+  $('toastMsg').textContent = msg;
+  $('toast').classList.toggle('err', !ok);
+  $('toast').classList.add('show');
+  clearTimeout(toast._h);
+  toast._h = setTimeout(()=>$('toast').classList.remove('show'), 2600);
+}
+
+/* ---------- 分享链接 ---------- */
+function productUrl(){
+  return location.origin + (PATH_ID ? '/item/' + pid : location.pathname + '?id=' + pid);
+}
+async function shareLink(){
+  const url = productUrl();
+  try{
+    if(navigator.share){ await navigator.share({title: document.title, url}); return; }
+  }catch(e){ /* 用户取消系统分享 → 落回复制 */ }
+  try{
+    await navigator.clipboard.writeText(url);
+    toast('分享链接已复制：' + url);
+  }catch(e){
+    /* 非安全上下文降级：选中文本 + execCommand */
+    const inp = document.createElement('input');
+    inp.value = url; document.body.appendChild(inp);
+    inp.select();
+    try{ document.execCommand('copy'); toast('分享链接已复制'); }
+    catch(_){ toast('复制失败，请从地址栏手动复制', false); }
+    document.body.removeChild(inp);
+  }
+}
+
+/* ---------- 渲染 ---------- */
+function render(p){
+  product = p;
+  const [cv, glyph] = DELIVERY_COVER[p.deliveryType] || ['cv-slate','📦'];
+  const onSale = p.status === 'ON_SHELF';
+  const skus = p.skus || [];
+  const ps = skus.map(s=>s.price);
+  const lo = ps.length ? Math.min(...ps) : 0, hi = ps.length ? Math.max(...ps) : 0;
+  const sales = skus.reduce((a,s)=>a+(s.sales||0),0);
+  const maxMarket = ps.length ? Math.max(...skus.map(s=>s.marketPrice||0)) : 0;
+
+  document.title = p.productName + ' · VShop 商城';
+  $('ogTitle').setAttribute('content', p.productName + ' · VShop 商城');
+  if(p.description) $('ogDesc').setAttribute('content', p.description);
+  $('crumbName').textContent = p.productName;
+
+  const cover = $('pdCover');
+  cover.className = 'pd-cover ' + cv;
+  $('pdGlyph').textContent = glyph;
+  $('pdDChip').textContent = DELIVERY_MAP[p.deliveryType] || p.deliveryType || '虚拟商品';
+  const onChip = $('pdOnChip');
+  onChip.textContent = onSale ? '在售' : '已下架';
+  onChip.style.color = onSale ? 'var(--accent)' : 'var(--danger)';
+
+  $('pdName').textContent = p.productName || '–';
+  $('pdDesc').textContent = p.description || '（暂无商品介绍）';
+  $('pdMeta').innerHTML =
+    `<span class="chip ${onSale?'ok':'off'}">${onSale?'🟢 在售中':'⛔ 已下架'}</span>` +
+    `<span class="chip">自动交付</span>` +
+    (p.sourceType === 'api_token' ? '<span class="chip">通用商品库 · API 对接</span>' : '');
+
+  $('pdPrice').textContent = fen(lo);
+  $('pdPriceRng').textContent = lo !== hi ? `${fen(lo)} ~ ${fen(hi)} 起` : '';
+  $('pdMarket').textContent = maxMarket > 0 ? '¥' + fen(maxMarket) : '';
+  $('pdSales').textContent = '已售 ' + sales;
+
+  $('skuRows').innerHTML = skus.map(s => `
+    <tr>
+      <td><b>${esc(s.skuName)}</b></td>
+      <td class="num"><span class="price">¥${fen(s.price)}</span><span class="strike">¥${fen(s.marketPrice)}</span></td>
+      <td class="num">${s.stock}</td>
+      <td class="num">${s.sales ?? 0}</td>
+      <td class="num"><button class="btn sm" onclick="buySku(${s.skuId}, ${s.price})" ${(!onSale || s.stock<=0)?'disabled':''}>${s.stock<=0?'缺货':'立即购买'}</button></td>
+    </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text-3)">暂无可购规格</td></tr>';
+
+  $('pdBuyAll').disabled = !onSale || !skus.some(s=>s.stock>0);
+  $('pdMain').style.display = 'block';
+}
+
+/* ---------- 购买 → 回跳商城自动弹结算台 ---------- */
+function buySku(skuId, price){
+  if(isPreviewEnv()){
+    window.open(APP_ORIGIN + '/web/index.html?buy=' + pid + '&sku=' + skuId, '_blank');
+    return;
+  }
+  location.href = 'index.html?buy=' + pid + '&sku=' + skuId;
+}
+function buyFirst(){
+  const s = (product && (product.skus||[]) || []).find(s=>s.stock>0) || (product&&product.skus||[])[0];
+  if(!s) return;
+  buySku(s.skuId, s.price);
+}
+
+/* ---------- 数据加载 ---------- */
+async function api(path, {silent=false}={}){
+  const res = await fetch(API + path);
+  const json = await res.json();
+  if(json.code !== '0000'){
+    const err = new Error(json.info || '请求失败'); err.code = json.code;
+    if(!silent) toast(json.info || '请求失败', false);
+    throw err;
+  }
+  return json.data;
+}
+
+async function init(){
+  const params = new URLSearchParams(location.search);
+  pid = parseInt(PATH_ID || params.get('id'));
+  if(isPreviewEnv()){
+    $('previewBarSlot').innerHTML = `<div class="preview-bar">📄 当前为静态预览（仅展示页面样式），商品数据接口需从应用访问 —— <a href="${APP_ORIGIN}/item/${pid||''}" target="_blank">打开完整版详情页 ↗</a></div>`;
+  }
+  if(!pid){ showError('链接缺少商品参数（?id=），请从商城首页重新进入'); return; }
+  try{
+    const p = await api('/api/v1/product/detail?id=' + pid, {silent:true});
+    if(!p || !p.productId) throw new Error('bad data');
+    render(p);
+  }catch(e){
+    showError('商品加载失败：' + (e.message || '网络异常') + '。' +
+      (isPreviewEnv() ? '请从应用端口（8091）访问完整版。' : '链接可能已失效。'));
+  }finally{
+    $('pdLoading').style.display = 'none';
+  }
+}
+function showError(msg){
+  $('pdErrSub').textContent = msg;
+  $('pdError').style.display = 'block';
+}
+init();
+</script>
+</body>
+</html>

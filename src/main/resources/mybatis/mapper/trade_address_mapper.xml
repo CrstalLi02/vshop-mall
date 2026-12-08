@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.crystal.vshop.mapper.TradeAddressMapper">
+
+    <resultMap id="dataMap" type="com.crystal.vshop.entity.TradeAddressPO">
+        <id column="id" property="id"/>
+        <result column="address_no" property="addressNo"/>
+        <result column="user_id" property="userId"/>
+        <result column="receiver" property="receiver"/>
+        <result column="phone" property="phone"/>
+        <result column="province" property="province"/>
+        <result column="city" property="city"/>
+        <result column="region" property="region"/>
+        <result column="detail_address" property="detailAddress"/>
+        <result column="email" property="email"/>
+        <result column="is_default" property="isDefault"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="allColumns">
+        id, address_no, user_id, receiver, phone, province, city, region,
+        detail_address, email, is_default, create_time, update_time
+    </sql>
+
+    <select id="queryByAddressNoAndUser" resultMap="dataMap">
+        SELECT <include refid="allColumns"/>
+        FROM trade_address
+        WHERE address_no = #{addressNo} AND user_id = #{userId}
+    </select>
+
+    <select id="queryByUserId" resultMap="dataMap">
+        SELECT <include refid="allColumns"/>
+        FROM trade_address
+        WHERE user_id = #{userId}
+        ORDER BY is_default DESC, create_time DESC
+    </select>
+
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(1) FROM trade_address WHERE user_id = #{userId}
+    </select>
+
+    <!-- 管理端全量地址分页：keyword 模糊（用户ID/收件人/电话/邮箱）+ userId 精确；默认地址在前 -->
+    <select id="queryPageAll" resultMap="dataMap">
+        SELECT <include refid="allColumns"/>
+        FROM trade_address
+        <where>
+            <if test="keyword != null and keyword != ''">
+                (user_id LIKE CONCAT('%', #{keyword}, '%')
+                OR receiver LIKE CONCAT('%', #{keyword}, '%')
+                OR phone LIKE CONCAT('%', #{keyword}, '%')
+                OR email LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="userId != null and userId != ''">
+                AND user_id = #{userId}
+            </if>
+        </where>
+        ORDER BY is_default DESC, id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countPageAll" resultType="long">
+        SELECT COUNT(1)
+        FROM trade_address
+        <where>
+            <if test="keyword != null and keyword != ''">
+                (user_id LIKE CONCAT('%', #{keyword}, '%')
+                OR receiver LIKE CONCAT('%', #{keyword}, '%')
+                OR phone LIKE CONCAT('%', #{keyword}, '%')
+                OR email LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="userId != null and userId != ''">
+                AND user_id = #{userId}
+            </if>
+        </where>
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO trade_address
+            (address_no, user_id, receiver, phone, province, city, region, detail_address, email, is_default)
+        VALUES
+            (#{addressNo}, #{userId}, #{receiver}, #{phone}, #{province}, #{city}, #{region}, #{detailAddress}, #{email}, #{isDefault})
+    </insert>
+
+    <update id="updateByAddressNoAndUser">
+        UPDATE trade_address
+        SET receiver = #{receiver}, phone = #{phone}, province = #{province},
+            city = #{city}, region = #{region}, detail_address = #{detailAddress}, email = #{email}, is_default = #{isDefault}
+        WHERE address_no = #{addressNo} AND user_id = #{userId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM trade_address
+        WHERE address_no = #{addressNo} AND user_id = #{userId}
+    </delete>
+
+    <update id="clearDefault">
+        UPDATE trade_address
+        SET is_default = 0
+        WHERE user_id = #{userId} AND address_no != #{excludeAddressNo} AND is_default = 1
+    </update>
+
+</mapper>

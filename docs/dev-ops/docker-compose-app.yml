@@ -1,0 +1,45 @@
+# ── 应用服务编排（依赖环境中间件先行启动）──
+# 1. 先启动中间件：docker compose -f docker-compose-environment.yml up -d
+# 2. 再启动应用： docker compose -f docs/dev-ops/docker-compose-app.yml up -d
+# 镜像：先在 vshop-mall 模块执行 ./build.sh 构建（crystallee/vshop-mall:1.0.0），
+#       或使用 GitHub Actions 发布的镜像（tag 推送自动推 Docker Hub / 阿里云 ACR）
+version: '3.8'
+services:
+  vshop-mall:
+    image: crystallee/vshop-mall:1.0.0
+    container_name: vshop-mall
+    restart: on-failure
+    ports:
+      # 宿主机端口可经环境变量覆盖（默认 8091；本地 8091 被占用时：APP_PORT=18091 docker compose -f docs/dev-ops/docker-compose-app.yml up -d）
+      - "${APP_PORT:-8091}:8091"
+    environment:
+      - TZ=PRC
+      # Spring 启动参数（经 Dockerfile ENTRYPOINT 的 PARAMS 注入）
+      - PARAMS=--spring.profiles.active=dev
+      # 中间件地址走 compose 网络服务名（覆盖 dev 默认 127.0.0.1）
+      - DB_URL=jdbc:mysql://mysql:3306/vshop_mall?useUnicode=true&characterEncoding=utf8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+      - DB_USERNAME=root
+      - DB_PASSWORD=12345678
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=
+      # 开箱联调默认 mock 渠道；切真实渠道改为 ltzf / xunhupay 并补充对应凭据环境变量
+      - PAY_CHANNEL=mock
+      # - PAY_CHANNEL=xunhupay
+      # - PAY_XUNHUPAY_APP_ID=
+      # - PAY_XUNHUPAY_APP_SECRET=
+      # - PAY_XUNHUPAY_NOTIFY_URL=https://<外网可达域名>/api/v1/payment/notify/xunhupay
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - my-network
+
+# 复用 docker-compose-environment.yml 创建的网络（其 my-network 为普通 bridge，
+# compose 项目隔离，故此处以 external 引用需保证环境编排先启动）
+networks:
+  my-network:
+    external: true
+    name: my-network
